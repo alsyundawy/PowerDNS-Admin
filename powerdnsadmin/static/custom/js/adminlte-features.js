@@ -1,4 +1,4 @@
-/* global window, document, URLSearchParams */
+/* global window, document, URLSearchParams, bootstrap */
 (function () {
   "use strict";
 
@@ -8,28 +8,59 @@
 
   var $ = window.jQuery;
   var STORAGE_KEY = "pda_adminlte_prefs_v1";
-  var NAVBAR_SKIN_CLASSES = [
-    "navbar-white",
-    "navbar-light",
-    "navbar-dark",
-    "navbar-primary",
-    "navbar-navy",
-    "navbar-indigo",
-    "navbar-teal",
-    "navbar-info",
-    "navbar-gray-dark",
-    "navbar-warning",
+
+  var NAVBAR_SKIN_MAP = {
+    "navbar-white navbar-light": { theme: "light", cls: "bg-body" },
+    "navbar-dark navbar-gray-dark": { theme: "dark", cls: "bg-dark" },
+    "navbar-primary": { theme: "dark", cls: "bg-primary" },
+    "navbar-indigo": { theme: "dark", cls: "pda-bg-indigo" },
+    "navbar-navy": { theme: "dark", cls: "pda-bg-navy" },
+    "navbar-teal": { theme: "dark", cls: "pda-bg-teal" },
+    "navbar-info": { theme: "light", cls: "bg-info" },
+    "navbar-warning": { theme: "light", cls: "bg-warning" },
+    "bg-body": { theme: "light", cls: "bg-body" },
+    "bg-dark": { theme: "dark", cls: "bg-dark" },
+    "bg-primary": { theme: "dark", cls: "bg-primary" },
+    "bg-indigo": { theme: "dark", cls: "pda-bg-indigo" },
+    "bg-navy": { theme: "dark", cls: "pda-bg-navy" },
+    "bg-teal": { theme: "dark", cls: "pda-bg-teal" },
+    "bg-info": { theme: "light", cls: "bg-info" },
+    "bg-warning": { theme: "light", cls: "bg-warning" },
+  };
+
+  var NAVBAR_ALL_CLASSES = [
+    "bg-body",
+    "bg-body-tertiary",
+    "bg-dark",
+    "bg-primary",
+    "bg-info",
+    "bg-warning",
+    "pda-bg-indigo",
+    "pda-bg-navy",
+    "pda-bg-teal",
   ];
-  var SIDEBAR_SKIN_CLASSES = [
-    "sidebar-dark-primary",
-    "sidebar-dark-navy",
-    "sidebar-dark-indigo",
-    "sidebar-dark-teal",
-    "sidebar-dark-info",
-    "sidebar-light-primary",
-    "sidebar-light-indigo",
-    "sidebar-light-teal",
+
+  var SIDEBAR_SKIN_MAP = {
+    "sidebar-dark-primary": { theme: "dark", cls: "bg-body-secondary" },
+    "sidebar-dark-navy": { theme: "dark", cls: "pda-bg-navy" },
+    "sidebar-dark-indigo": { theme: "dark", cls: "pda-bg-indigo" },
+    "sidebar-dark-teal": { theme: "dark", cls: "pda-bg-teal" },
+    "sidebar-dark-info": { theme: "dark", cls: "pda-bg-slate-info" },
+    "sidebar-light-primary": { theme: "light", cls: "bg-body-secondary" },
+    "sidebar-light-indigo": { theme: "light", cls: "bg-body-tertiary" },
+    "sidebar-light-teal": { theme: "light", cls: "bg-body-tertiary" },
+  };
+
+  var SIDEBAR_ALL_CLASSES = [
+    "bg-body-secondary",
+    "bg-body-tertiary",
+    "bg-dark",
+    "pda-bg-navy",
+    "pda-bg-indigo",
+    "pda-bg-teal",
+    "pda-bg-slate-info",
   ];
+
   var ACCENT_CLASSES = [
     "accent-primary",
     "accent-indigo",
@@ -79,33 +110,49 @@
   }
 
   function applyPrefs(prefs) {
+    var dark = Boolean(prefs.darkMode);
     var $body = $("body");
-    var $navbar = $(".main-header");
-    var $sidebar = $(".main-sidebar");
-    var $navMenu = $(".nav-sidebar");
+    var $navbar = $(".app-header");
+    var $sidebar = $(".app-sidebar");
+    var $navMenu = $(".sidebar-menu, .nav-sidebar");
 
-    $body.toggleClass("dark-mode", Boolean(prefs.darkMode));
-    $body.toggleClass("layout-navbar-fixed", Boolean(prefs.headerFixed));
+    document.documentElement.setAttribute(
+      "data-bs-theme",
+      dark ? "dark" : "light",
+    );
+
+    $body.toggleClass("dark-mode", dark);
+    $body.toggleClass("fixed-header", Boolean(prefs.headerFixed));
     $body.toggleClass("layout-fixed", Boolean(prefs.sidebarFixed));
-    $body.toggleClass("layout-footer-fixed", Boolean(prefs.footerFixed));
+    $body.toggleClass("fixed-footer", Boolean(prefs.footerFixed));
     $body.toggleClass("sidebar-collapse", Boolean(prefs.sidebarCollapse));
+    $body.toggleClass("sidebar-without-hover", Boolean(prefs.sidebarNoExpand));
+    $body.toggleClass("nav-indent", Boolean(prefs.navIndent));
+    $body.toggleClass("nav-compact", Boolean(prefs.navCompact));
+    $body.toggleClass("nav-flat", Boolean(prefs.navFlat));
     $body.toggleClass("text-sm", Boolean(prefs.textSm));
 
-    $sidebar.toggleClass("sidebar-no-expand", Boolean(prefs.sidebarNoExpand));
     $navMenu.toggleClass("nav-child-indent", Boolean(prefs.navIndent));
     $navMenu.toggleClass("nav-compact", Boolean(prefs.navCompact));
     $navMenu.toggleClass("nav-flat", Boolean(prefs.navFlat));
 
-    $navbar.removeClass(NAVBAR_SKIN_CLASSES.join(" "));
-    if (prefs.darkMode && prefs.navbarSkin === DEFAULTS.navbarSkin) {
-      $navbar.addClass("navbar-dark navbar-gray-dark");
-    } else if (prefs.navbarSkin) {
-      $navbar.addClass(prefs.navbarSkin);
+    if ($navbar.length) {
+      $navbar.removeClass(NAVBAR_ALL_CLASSES.join(" "));
+      var navSpec =
+        NAVBAR_SKIN_MAP[prefs.navbarSkin] ||
+        NAVBAR_SKIN_MAP[DEFAULTS.navbarSkin];
+      if (dark && prefs.navbarSkin === DEFAULTS.navbarSkin) {
+        navSpec = { theme: "dark", cls: "bg-body-tertiary" };
+      }
+      $navbar.attr("data-bs-theme", navSpec.theme).addClass(navSpec.cls);
     }
 
-    $sidebar.removeClass(SIDEBAR_SKIN_CLASSES.join(" "));
-    if (prefs.sidebarSkin) {
-      $sidebar.addClass(prefs.sidebarSkin);
+    if ($sidebar.length) {
+      $sidebar.removeClass(SIDEBAR_ALL_CLASSES.join(" "));
+      var sideSpec =
+        SIDEBAR_SKIN_MAP[prefs.sidebarSkin] ||
+        SIDEBAR_SKIN_MAP[DEFAULTS.sidebarSkin];
+      $sidebar.attr("data-bs-theme", sideSpec.theme).addClass(sideSpec.cls);
     }
 
     $body.removeClass(ACCENT_CLASSES.join(" "));
@@ -115,14 +162,14 @@
 
     var $toggleBtn = $("#pda-dark-mode-toggle");
     if ($toggleBtn.length) {
-      $toggleBtn.attr("aria-pressed", prefs.darkMode ? "true" : "false");
+      $toggleBtn.attr("aria-pressed", dark ? "true" : "false");
       $toggleBtn
         .find("i")
-        .toggleClass("fa-moon", !prefs.darkMode)
-        .toggleClass("fa-sun", Boolean(prefs.darkMode));
+        .toggleClass("fa-moon", !dark)
+        .toggleClass("fa-sun", dark);
     }
 
-    $("#pda-opt-dark-mode").prop("checked", Boolean(prefs.darkMode));
+    $("#pda-opt-dark-mode").prop("checked", dark);
     $("#pda-opt-header-fixed").prop("checked", Boolean(prefs.headerFixed));
     $("#pda-opt-sidebar-fixed").prop("checked", Boolean(prefs.sidebarFixed));
     $("#pda-opt-footer-fixed").prop("checked", Boolean(prefs.footerFixed));
@@ -143,28 +190,88 @@
     $("#pda-opt-accent-skin").val(prefs.accentSkin || "");
   }
 
+  function _getToastContainer(position) {
+    var posClasses = {
+      topRight: "top-0 end-0",
+      topLeft: "top-0 start-0",
+      bottomRight: "bottom-0 end-0",
+      bottomLeft: "bottom-0 start-0",
+    };
+    var posCls = posClasses[position] || posClasses.topRight;
+    var container = document.getElementById("pda-toast-container");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "pda-toast-container";
+      container.style.zIndex = "1090";
+      document.body.appendChild(container);
+    }
+    container.className = "toast-container position-fixed p-3 " + posCls;
+    return container;
+  }
+
   window.pdaToast = function (options) {
     var opts = Object.assign(
       {
         title: "PowerDNS-Admin",
         body: "",
-        class: "bg-info",
+        class: "text-bg-info",
         autohide: true,
         delay: 4000,
         position: "topRight",
       },
       options || {},
     );
-    if (typeof $(document).Toasts === "function") {
-      $(document).Toasts("create", opts);
+
+    if (typeof bootstrap === "undefined" || !bootstrap.Toast) {
+      return;
     }
+
+    var container = _getToastContainer(opts.position);
+    var toastEl = document.createElement("div");
+    var variant = String(opts.class || "text-bg-info").replace(
+      /\bbg-(info|success|warning|danger|primary|secondary|dark)\b/g,
+      "text-bg-$1",
+    );
+    toastEl.className = "toast border-0 " + variant;
+    toastEl.setAttribute("role", "alert");
+    toastEl.setAttribute("aria-live", "assertive");
+    toastEl.setAttribute("aria-atomic", "true");
+
+    var header = document.createElement("div");
+    header.className = "toast-header";
+    var strong = document.createElement("strong");
+    strong.className = "me-auto";
+    strong.textContent = String(opts.title || "PowerDNS-Admin");
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "btn-close";
+    closeBtn.setAttribute("data-bs-dismiss", "toast");
+    closeBtn.setAttribute("aria-label", "Close");
+    header.appendChild(strong);
+    header.appendChild(closeBtn);
+
+    var body = document.createElement("div");
+    body.className = "toast-body";
+    body.textContent = String(opts.body || "");
+
+    toastEl.appendChild(header);
+    toastEl.appendChild(body);
+    container.appendChild(toastEl);
+
+    toastEl.addEventListener("hidden.bs.toast", function () {
+      toastEl.remove();
+    });
+
+    bootstrap.Toast.getOrCreateInstance(toastEl, {
+      autohide: Boolean(opts.autohide),
+      delay: Number(opts.delay) || 4000,
+    }).show();
   };
 
   $(function () {
     var prefs = readPrefs();
     applyPrefs(prefs);
 
-    // Preloader fadeout safety in case window load already fired
     var $preloader = $(".preloader");
     if ($preloader.length) {
       window.setTimeout(function () {
@@ -173,7 +280,6 @@
       }, 150);
     }
 
-    // Scroll-to-top button visibility and action
     var $backToTop = $("#pda-back-to-top");
     if ($backToTop.length) {
       $(window).on("scroll.pdaBackToTop", function () {
@@ -185,7 +291,7 @@
       });
       $backToTop.on("click", function (event) {
         event.preventDefault();
-        $("html, body").animate({ scrollTop: 0 }, 250);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
 
@@ -238,7 +344,7 @@
       applyPrefs(prefs);
     });
 
-    // Navbar search filter when targeting Dashboard without dedicated q handler
+    // Navbar search filter when targeting Dashboard
     if (
       window.location.search &&
       window.location.pathname.indexOf("/dashboard") === 0
@@ -246,7 +352,7 @@
       var qParam = new URLSearchParams(window.location.search).get("q");
       if (qParam) {
         window.setTimeout(function () {
-          var $dtSearch = $("div.dataTables_filter input");
+          var $dtSearch = $("div.dataTables_filter input, div.dt-search input");
           if ($dtSearch.length) {
             $dtSearch.val(qParam).trigger("keyup").trigger("input");
           }

@@ -3,49 +3,45 @@
 {% block title %}<title>Zone Templates - {{ SITE_NAME }}</title>{% endblock %}
 
 {% block dashboard_stat %}
-    <div class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">Zone Templates</h1>
-                </div>
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a></li>
-                        <li class="breadcrumb-item active">Zone Templates</li>
-                    </ol>
-                </div>
-            </div>
-        </div>
+<div class="app-content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-6">
+        <h1 class="m-0 fs-3 text-dark">Zone Templates</h1>
+      </div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-end">
+          <li class="breadcrumb-item"><a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Zone Templates</li>
+        </ol>
+      </div>
     </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block content %}
-    <section class="content">
-        <div class="container-fluid">
-            {% with errors = get_flashed_messages(category_filter=["error"]) %}
-                {% if errors %}
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="alert alert-danger alert-dismissible">
-                                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span>
-                                </button>
-                                <h4>
-                                    <i class="fa-solid fa-ban"></i> Error!
-                                </h4>
-                                <div class="alert-message block-message error">
-                                    <a class="close" href="#">x</a>
-                                    <ul>
-                                        {%- for msg in errors %}
-                                            <li>{{ msg }}</li>
-                                        {% endfor -%}
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                {% endif %}
-            {% endwith %}
+<section class="app-content">
+  <div class="container-fluid">
+    {% with errors = get_flashed_messages(category_filter=["error"]) %}
+    {% if errors %}
+    <div class="row">
+      <div class="col-12">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          <h4><i class="fa-solid fa-ban"></i> Error!</h4>
+          <div class="alert-message block-message error">
+            <ul>
+              {%- for msg in errors %}
+              <li>{{ msg }}</li>
+              {% endfor -%}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    {% endwith %}
 
             <div class="row">
                 <div class="col-12">
@@ -83,7 +79,7 @@
                                         <td>
                                             <div class="dropdown">
                                                 <button class="btn btn-primary dropdown-toggle" type="button"
-                                                        id="dropdownMenu-{{ template.id }}" data-toggle="dropdown" aria-haspopup="true"
+                                                        id="dropdownMenu-{{ template.id }}" data-bs-toggle="dropdown"
                                                         aria-expanded="false">
                                                     <i class="fa-solid fa-bars"></i>
                                                 </button>
@@ -96,7 +92,7 @@
                                                     <button type="button"
                                                             class="dropdown-item btn-secondary button_delete"
                                                             id="{{ template.name }}">
-                                                        <span style="color: red;">
+                                                        <span class="text-danger">
                                                             <i class="fa-solid fa-trash"></i>&nbsp;Delete Template
                                                         </span>
                                                     </button>

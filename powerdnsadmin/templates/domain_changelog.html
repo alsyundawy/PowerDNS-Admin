@@ -7,7 +7,7 @@
 {% endblock %}
 
 {% block dashboard_stat %}
-<div class="content-header">
+<div class="app-content-header">
   <div class="container-fluid">
     <div class="row mb-2">
       <div class="col-sm-6">
@@ -20,9 +20,9 @@
         </h1>
       </div>
       <div class="col-sm-6">
-        <ol class="breadcrumb float-sm-right">
+        <ol class="breadcrumb float-sm-end">
           <li class="breadcrumb-item"><a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a></li>
-          <li class="breadcrumb-item active">Changelog: {{ domain.name | pretty_domain_name }}</li>
+          <li class="breadcrumb-item active" aria-current="page">Changelog: {{ domain.name | pretty_domain_name }}</li>
         </ol>
       </div>
     </div>
@@ -33,13 +33,13 @@
 {% import 'applied_change_macro.html' as applied_change_macro %}
 
 {% block content %}
-<section class="content">
+<section class="app-content">
   <div class="container-fluid">
     <div class="row">
       <div class="col-12">
         <div class="card">
           <div class="card-body">
-            <button type="button" class="btn btn-primary float-left button_show_records" id="{{ domain.name }}">
+            <button type="button" class="btn btn-primary float-start button_show_records" id="{{ domain.name }}">
               <i class="fa-solid fa-arrow-left"></i>          
               &nbsp;Manage Zone {{ domain.name | pretty_domain_name }}
             </button>

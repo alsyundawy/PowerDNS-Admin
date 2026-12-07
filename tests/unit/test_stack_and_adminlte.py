@@ -7,7 +7,7 @@ from unittest.mock import patch
 import yaml
 from bravado_core.spec import Spec
 
-from powerdnsadmin.assets import js_main
+from powerdnsadmin.assets import css_login, css_main, js_login, js_main
 from powerdnsadmin.models.base import db
 from powerdnsadmin.models.domain import Domain
 from powerdnsadmin.models.user import User
@@ -45,17 +45,54 @@ def test_requirements_and_installed_stack_versions():
     assert len(spec.resources) > 0
 
 
-def test_frontend_manifests_and_dockerfile_synced_to_adminlte_32():
+def test_frontend_manifests_and_assets_synced_to_adminlte_4():
     pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
-    assert pkg["dependencies"]["admin-lte"] == "^3.2.0"
-    assert pkg["dependencies"]["bootstrap"] == "^4.6.2"
+    deps = pkg["dependencies"]
+    assert deps["admin-lte"] == "4.10.4"
+    assert deps["bootstrap"] == "5.3.9"
+    assert deps["@fortawesome/fontawesome-free"] == "6.7.2"
+    assert "datatables.net-bs5" in deps
+    assert "datatables.net-bs4" not in deps
 
     yarn_lock = (ROOT / "yarn.lock").read_text(encoding="utf-8")
-    assert "admin-lte@^3.2.0:" in yarn_lock
-    assert 'version "3.2.0"' in yarn_lock
+    assert "admin-lte@4.10.4:" in yarn_lock
+    assert 'version "4.10.4"' in yarn_lock
+    assert "bootstrap@5.3.9:" in yarn_lock
+    assert 'version "5.3.9"' in yarn_lock
+    assert '"@fortawesome/fontawesome-free@6.7.2":' in yarn_lock
+    assert 'version "6.7.2"' in yarn_lock
+
+    assert "node_modules/admin-lte/dist/css/adminlte.css" in css_main.contents
+    assert "node_modules/datatables.net-bs5/css/dataTables.bootstrap5.css" in css_main.contents
+    assert "node_modules/@fortawesome/fontawesome-free/css/all.css" in css_main.contents
+    assert "node_modules/admin-lte/dist/css/adminlte.css" in css_login.contents
+    assert "node_modules/bootstrap/dist/js/bootstrap.bundle.js" in js_login.contents
+    assert "node_modules/bootstrap/dist/js/bootstrap.bundle.js" in js_main.contents
+    assert "node_modules/admin-lte/dist/js/adminlte.js" in js_main.contents
+    assert "node_modules/datatables.net-bs5/js/dataTables.bootstrap5.js" in js_main.contents
+    assert "custom/js/adminlte-features.js" in js_main.contents
 
     dockerfile = (ROOT / "docker" / "Dockerfile").read_text(encoding="utf-8")
     assert "/tmp/static/custom" in dockerfile
+
+
+def test_no_legacy_bootstrap4_or_adminlte3_markers_in_templates():
+    templates_dir = ROOT / "powerdnsadmin" / "templates"
+    forbidden_patterns = (
+        re.compile(r"\bdata-(?:toggle|dismiss|target|parent|placement|widget|card-widget|backdrop|slide)="),
+        re.compile(r"\.iCheck\("),
+        re.compile(r"datatables\.net-bs4"),
+    )
+
+    offenses = []
+    for path in sorted(templates_dir.rglob("*.html")):
+        text = path.read_text(encoding="utf-8")
+        for pat in forbidden_patterns:
+            match = pat.search(text)
+            if match:
+                offenses.append(f"{path.relative_to(ROOT)}: {match.group(0)}")
+
+    assert not offenses, f"Legacy BS4/AdminLTE3 markers found: {offenses}"
 
 
 def test_sqlalchemy2_modernization_and_no_utcnow_in_models():
@@ -76,18 +113,17 @@ def test_sqlalchemy2_modernization_and_no_utcnow_in_models():
     assert not offending_utcnow, f"datetime.utcnow remaining in models: {offending_utcnow}"
 
 
-def test_adminlte32_features_present_in_templates_assets_and_dashboard(app, client, initial_data, test_admin_user):
-    assert "custom/js/adminlte-features.js" in js_main.contents
-
+def test_adminlte4_features_present_in_templates_assets_and_dashboard(app, client, initial_data, test_admin_user):
     custom_js_path = ROOT / "powerdnsadmin" / "static" / "custom" / "js" / "adminlte-features.js"
     assert custom_js_path.exists()
     custom_js = custom_js_path.read_text(encoding="utf-8")
     assert "pdaToast" in custom_js
-    assert "dark-mode" in custom_js
-    assert "Toasts" in custom_js
+    assert "data-bs-theme" in custom_js
+    assert "sidebar-without-hover" in custom_js
+    assert "bootstrap.Toast" in custom_js
 
     custom_css = (ROOT / "powerdnsadmin" / "static" / "custom" / "css" / "custom.css").read_text(encoding="utf-8")
-    assert ".dark-mode" in custom_css
+    assert '[data-bs-theme="dark"]' in custom_css
 
     with app.app_context():
         admin_id = User.query.filter_by(username=test_admin_user).one().id
@@ -106,51 +142,62 @@ def test_adminlte32_features_present_in_templates_assets_and_dashboard(app, clie
         html = dash.get_data(as_text=True)
 
         for marker in (
-            'data-widget="pushmenu"',
-            'data-enable-remember="true"',
-            'data-widget="navbar-search"',
-            'data-widget="sidebar-search"',
-            'data-widget="fullscreen"',
-            'data-widget="control-sidebar"',
+            'class="app-wrapper"',
+            'class="app-header navbar navbar-expand bg-body"',
+            'class="app-sidebar bg-body-secondary shadow"',
+            'data-lte-toggle="sidebar"',
+            'data-lte-toggle="treeview"',
+            'data-lte-toggle="sidebar-search"',
+            "data-lte-search-empty",
+            'data-lte-toggle="fullscreen"',
+            'data-bs-toggle="offcanvas"',
+            'data-bs-target="#pda-customizer-offcanvas"',
             'id="pda-dark-mode-toggle"',
-            'class="control-sidebar control-sidebar-dark"',
+            'id="pda-customizer-offcanvas"',
             'id="pda-customizer-reset"',
             'id="pda-back-to-top"',
-            'class="main-footer"',
-            'data-card-widget="collapse"',
-            'data-card-widget="maximize"',
+            'class="app-footer"',
+            'data-bs-toggle="tab"',
+            'data-lte-toggle="card-collapse"',
+            'data-lte-toggle="card-maximize"',
+            'data-bs-dismiss="modal"',
         ):
-            assert marker in html, f"Missing AdminLTE feature marker: {marker}"
+            assert marker in html, f"Missing AdminLTE 4 feature marker: {marker}"
 
-        with patch.object(Domain, "get_domain_info", return_value={"rrsets": [], "kind": "Native"}), patch(
-            "powerdnsadmin.models.record.Record.get_rrsets",
-            return_value=[
-                {
-                    "name": "adminlte-zone.example.",
-                    "type": "A",
-                    "ttl": 300,
-                    "comments": [],
-                    "records": [{"content": "192.0.2.5", "disabled": False}],
-                }
-            ],
+        with (
+            patch.object(Domain, "get_domain_info", return_value={"rrsets": [], "kind": "Native"}),
+            patch(
+                "powerdnsadmin.models.record.Record.get_rrsets",
+                return_value=[
+                    {
+                        "name": "adminlte-zone.example.",
+                        "type": "A",
+                        "ttl": 300,
+                        "comments": [],
+                        "records": [{"content": "192.0.2.5", "disabled": False}],
+                    }
+                ],
+            ),
         ):
             dom_res = client.get("/domain/adminlte-zone.example")
         assert dom_res.status_code == 200
         dom_html = dom_res.get_data(as_text=True)
-        assert 'data-card-widget="collapse"' in dom_html
-        assert 'data-card-widget="maximize"' in dom_html
+        assert 'data-lte-toggle="card-collapse"' in dom_html
+        assert 'data-lte-toggle="card-maximize"' in dom_html
 
         alt_base = (ROOT / "powerdnsadmin" / "templates" / "1base.html").read_text(encoding="utf-8")
-        assert "includes/adminlte_navbar_tools.html" in alt_base
-        assert "includes/adminlte_sidebar_search.html" in alt_base
-        assert "includes/adminlte_control_sidebar.html" in alt_base
+        assert alt_base == (ROOT / "powerdnsadmin" / "templates" / "base.html").read_text(encoding="utf-8")
 
-        # Also verify admin_history card tools render cleanly
         hist_res = client.get("/admin/history")
         assert hist_res.status_code == 200
-        assert 'data-card-widget="collapse"' in hist_res.get_data(as_text=True)
+        hist_html = hist_res.get_data(as_text=True)
+        assert 'data-lte-toggle="card-collapse"' in hist_html
+        assert 'data-bs-target="#modal_clear_history"' in hist_html
 
-        # Verify anonymous error pages still render safely with navbar tools
+        prof_res = client.get("/user/profile")
+        assert prof_res.status_code == 200
+        assert 'role="switch"' in prof_res.get_data(as_text=True)
+
         with client.session_transaction() as sess:
             sess.clear()
         err_res = client.get("/this-route-does-not-exist-anywhere")

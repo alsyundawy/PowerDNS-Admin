@@ -3,18 +3,18 @@
 {% block title %}<title>Remove Zone - {{ SITE_NAME }}</title>{% endblock %}
 
 {% block dashboard_stat %}
-    <div class="content-header">
+    <div class="app-content-header">
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">
+                    <h1 class="m-0 fs-3 text-dark">
                         Remove Zone
                     </h1>
                 </div>
                 <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
+                    <ol class="breadcrumb float-sm-end">
                         <li class="breadcrumb-item"><a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a></li>
-                        <li class="breadcrumb-item active">Remove Zone</li>
+                        <li class="breadcrumb-item active" aria-current="page">Remove Zone</li>
                     </ol>
                 </div>
             </div>
@@ -23,7 +23,7 @@
 {% endblock %}
 
 {% block content %}
-    <section class="content">
+    <section class="app-content">
         <div class="container-fluid">
             <div class="row">
                 <div class="col-12 col-sm-6 col-lg-4">
@@ -36,7 +36,7 @@
                             <div class="card-body">
                                 <div class="form-group">
                                     <label for="domainid">Zone</label>
-                                    <select id="domainid" class="form-control" style="width:15em;">
+                                    <select id="domainid" class="form-select">
                                         <option value="0">- Select Zone -</option>
                                         {% for domain in domainss %}
                                             <option value="{{ domain.id }}" data-domain="{{ domain.name }}">{{ domain.name | pretty_domain_name }}</option>
@@ -44,14 +44,14 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="card-footer">
+                            <div class="card-footer d-flex justify-content-between">
                                 <button type="button" title="Cancel" class="btn btn-secondary"
                                         onclick="window.location.href='{{ url_for('dashboard.dashboard') }}'">
                                     <i class="fa-solid fa-window-close"></i>&nbsp;Cancel
                                 </button>
                                 <button type="button" title="Remove Zone"
-                                        class="btn btn-danger button_delete float-right">
-                                    <i class="fa-solid fa-trash-alt"></i>&nbsp;Remove Zone
+                                        class="btn btn-danger button_delete">
+                                    <i class="fa-solid fa-trash-can"></i>&nbsp;Remove Zone
                                 </button>
                             </div>
                         </form>
@@ -92,44 +92,42 @@
             var domain = selected.data("domain") || selected.text();
             var info = "Are you sure you want to delete the zone " + selected.text() + "?";
             modal.find('.modal-body p').text(info);
-            modal.find('#button_delete_confirm').click(function () {
+            modal.find('#button_delete_confirm').off('click').on('click', function () {
                 $.post($SCRIPT_ROOT + '/domain/remove', {
                     '_csrf_token': '{{ csrf_token() }}',
                     'domainid': domain,
                 }, function () {
                     window.location.href = '{{ url_for('dashboard.dashboard') }}';
                 });
-                modal.modal('hide');
-            })
-            modal.modal('show');
-            $("#button_delete_cancel").unbind().one('click', function (e) {
-                modal.modal('hide');
+                window.pdaHideModal(modal);
+            });
+            window.pdaShowModal(modal);
+            $("#button_delete_cancel").off('click').one('click', function () {
+                window.pdaHideModal(modal);
             });
         });
     </script>
 {% endblock %}
 
 {% block modals %}
-    <div class="modal fade modal-warning" id="modal_delete">
+    <div class="modal fade modal-warning" id="modal_delete" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">Zone Removal Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p></p>
+                    <p>&nbsp;</p>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer justify-content-between">
                     <button type="button" title="Cancel" class="btn btn-secondary" id="button_delete_cancel"
-                            data-dismiss="modal">
+                            data-bs-dismiss="modal">
                         <i class="fa-solid fa-window-close"></i>&nbsp;Cancel
                     </button>
-                    <button type="button" title="Remove Zone" class="btn btn-danger float-right"
+                    <button type="button" title="Remove Zone" class="btn btn-danger"
                             id="button_delete_confirm">
-                        <i class="fa-solid fa-trash-alt"></i>&nbsp;Remove Zone
+                        <i class="fa-solid fa-trash-can"></i>&nbsp;Remove Zone
                     </button>
                 </div>
             </div>

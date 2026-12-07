@@ -25,7 +25,7 @@
 {% endmacro %}
 
 {% macro master(domain) %}
-    {% if domain.master == '[]' %}N/A{% else %}{{ domain.master | display_master_name }}{% endif %}
+    {% if not domain.master or domain.master == '[]' %}N/A{% else %}{{ domain.master | display_master_name }}{% endif %}
 {% endmacro %}
 
 {% macro account(domain) %}
@@ -39,8 +39,8 @@
 {% macro actions(domain) %}
     <td>
         <div class="dropdown">
-            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu-{{ domain.id }}" data-toggle="dropdown"
-                    aria-haspopup="true" aria-expanded="false">
+            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu-{{ domain.id }}" data-bs-toggle="dropdown"
+                    aria-expanded="false">
                 <i class="fa-solid fa-bars"></i>
             </button>
             <div class="dropdown-menu" aria-labelledby="dropdownMenu-{{ domain.id }}">
@@ -71,7 +71,7 @@
                     <button type="button" class="dropdown-item btn-secondary button_delete dashboard-remove-zone"
                             data-domain="{{ domain.name }}"
                             data-display-name="{{ domain.name | pretty_domain_name }}">
-                        <span style="color: red;"><i class="fa-solid fa-trash"></i>&nbsp;Remove Zone</span>
+                        <span class="text-danger"><i class="fa-solid fa-trash"></i>&nbsp;Remove Zone</span>
                     </button>
                 {% endif %}
             </div>

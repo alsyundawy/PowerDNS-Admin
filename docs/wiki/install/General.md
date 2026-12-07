@@ -21,7 +21,7 @@ All components can be installed on one server or, for larger deployments or secu
   - **Docker**: Alpine 3.17 (`alpine:3.17`) base image (`alsyundawy/pda-legacy`)
 - Runtime constraints:
   - **Python**: **`>= 3.10`** (`3.10` in Docker `alpine:3.17` and Ubuntu 22.04; verified compatible through Python `3.14` with Flask `3.1.3`, Flask-SQLAlchemy `3.1.1`, Flask-Migrate `4.1.0`, Flask-Session `0.8.0`, and SQLAlchemy `2.0.59`)
-  - **Node.js**: **22 LTS** (with `yarn` for AdminLTE `3.2.0` / Bootstrap `4.6.2` asset bundling)
+  - **Node.js**: **22 LTS** (with `yarn` for AdminLTE `4.10.4` / Bootstrap `5.3.9` / Font Awesome `6.7.2` asset bundling)
 - A dedicated database for PowerDNS-Admin (separate from the PowerDNS authoritative backend database):
   - MySQL / MariaDB
   - PostgreSQL

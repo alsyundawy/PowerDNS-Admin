@@ -10,17 +10,17 @@
 {% block title %}<title>{{ action_label }} User - {{ SITE_NAME }}</title>{% endblock %}
 
 {% block dashboard_stat %}
-    <div class="content-header">
+    <div class="app-content-header">
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">{{ action_label }} User</h1>
+                    <h1 class="m-0 fs-3 text-dark">{{ action_label }} User</h1>
                 </div>
                 <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
+                    <ol class="breadcrumb float-sm-end">
                         <li class="breadcrumb-item"><a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a></li>
                         <li class="breadcrumb-item"><a href="{{ url_for('admin.manage_user') }}">Users</a></li>
-                        <li class="breadcrumb-item active">{{ action_label }} User</li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ action_label }} User</li>
                     </ol>
                 </div>
             </div>
@@ -29,7 +29,7 @@
 {% endblock %}
 
 {% block content %}
-    <section class="content">
+    <section class="app-content">
         <div class="container-fluid">
             <div class="row">
                 <div class="col-12 col-sm-6 col-lg-4">
@@ -43,14 +43,12 @@
                             <!-- /.card-header -->
                             <div class="card-body">
                                 {% if error %}
-                                    <div class="alert alert-danger alert-dismissible">
-                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                            <span aria-hidden="true">&times;</span>
-                                        </button>
+                                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                                         <h4><i class="fa-solid fa-ban"></i> Error!</h4>
                                         {{ error }}
                                     </div>
-                                    <span class="help-block">{{ error }}</span>
+                                    <span class="help-block text-danger">{{ error }}</span>
                                 {% endif %}
                                 <div class="form-group has-feedback">
                                     <label class="control-label" for="firstname">First Name</label>
@@ -177,7 +175,7 @@
             var username = $(this).prop('id');
             var info = "Are you sure you want to disable two factor authentication for user " + username + "?";
             modal.find('.modal-body p').text(info);
-            modal.find('#button_otp_disable_confirm').click(function () {
+            modal.find('#button_otp_disable_confirm').off('click').on('click', function () {
                 var postdata = {
                     'action': 'user_otp_disable',
                     'data': username,
@@ -185,29 +183,27 @@
                 }
                 applyChanges(postdata, $SCRIPT_ROOT + '/admin/manage-user', false, true);
             })
-            modal.modal('show');
+            window.pdaShowModal(modal);
         });
     </script>
 {% endblock %}
 
 {% block modals %}
-    <div class="modal fade modal-warning" id="modal_otp_disable">
+    <div class="modal fade modal-warning" id="modal_otp_disable" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p></p>
+                    <p>&nbsp;</p>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         Close
                     </button>
-                    <button type="button" class="btn btn-danger float-right" id="button_otp_disable_confirm">
+                    <button type="button" class="btn btn-danger" id="button_otp_disable_confirm">
                         Disable Two Factor Authentication
                     </button>
                 </div>

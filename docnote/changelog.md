@@ -4,40 +4,51 @@ Dokumen ini memuat catatan teknis perbaikan, peningkatan keamanan, perubahan UI/
 
 ---
 
-## 🚀 Version 0.4.6-alsyundawy (2026-12-07)
+## 🚀 Version 0.4.6-alsyundawy (2026-12-08)
 
-> Peningkatan stack inti Python (`Flask 3.1.3`, `Flask-SQLAlchemy 3.1.1`, `Flask-Migrate 4.1.0`, `Flask-Session 0.8.0`, `SQLAlchemy 2.0.59`, `jsonschema 4.26.0`, `itsdangerous 2.2.0`), aktivasi penuh fitur AdminLTE `3.2.0` (Dark Mode, Appearance Customizer, Sidebar/Navbar Search, Toasts, CardWidgets), pengerasan TOTP 160-bit (`otp_pending_secret`), migrasi retensi riwayat `ON DELETE SET NULL` + indeks komposit, dukungan tipe record `APL`/`HTTPS`/`SVCB`, endpoint `/healthcheck`, modal **Remove Zone**, serta audit menyeluruh 38 pilar rekayasa dan kepatuhan linter di seluruh repositori.
+> Peningkatan stack inti Python (`Flask 3.1.3`, `Flask-SQLAlchemy 3.1.1`, `Flask-Migrate 4.1.0`, `Flask-Session 0.8.0`, `SQLAlchemy 2.0.59`, `jsonschema 4.26.0`, `itsdangerous 2.2.0`), migrasi penuh antarmuka **AdminLTE `4.10.4` + Bootstrap `5.3.9` + Font Awesome `6.7.2`** (`datatables.net-bs5`, Dark Mode `data-bs-theme`, Kostumisasi UI Offcanvas, `SidebarSearch`, `bootstrap.Toast`, Card Collapse/Maximize), penyempurnaan Fase 1–5 (Keamanan RBAC, OAuth/OIDC/SAML, Stabilitas Runtime, TOTP 160-bit `otp_pending_secret`, migrasi retensi riwayat `ON DELETE SET NULL` + indeks komposit, dukungan `APL`/`HTTPS`/`SVCB`, `/healthcheck`, modal **Remove Zone**), serta audit menyeluruh 38 pilar rekayasa dan verifikasi Chromium headless E2E.
 
-### ✨ Modernisasi Stack & Fitur UI AdminLTE 3.2.0
+### 🎨 Modernisasi Frontend: AdminLTE `4.10.4` + Bootstrap `5.3.9` + Font Awesome `6.7.2`
 
-1. **Peningkatan Dependensi Inti & SQLAlchemy 2.0** (`requirements.txt`, `pyproject.toml`)
-   - Memperbarui pin ke `Flask==3.1.3`, `Flask-Migrate==4.1.0`, `Flask-SQLAlchemy==3.1.1`, `Flask-Session==0.8.0`, `SQLAlchemy==2.0.59`, `jsonschema[format-nongpl]==4.26.0`, dan `itsdangerous==2.2.0` dengan tetap menjaga dukungan penuh Python `>= 3.10` (`alpine:3.17` hingga Python `3.14`).
-   - Mengganti seluruh pemanggilan usang `.query.get(...)` menjadi `db.session.get(...)` di model dan rute, mengganti default `datetime.utcnow` di `powerdnsadmin/models/history.py` menjadi `_naive_utcnow()`, serta mengganti nama model internal sesi menjadi `_SessionModel` di `powerdnsadmin/__init__.py`.
+1. **Dependensi NPM & Pipeline Webassets** (`package.json`, `yarn.lock`, `powerdnsadmin/assets.py`, `docker/Dockerfile`)
+   - Memperbarui paket UI menjadi `admin-lte@4.10.4`, `bootstrap@5.3.9` (`@popperjs/core@^2.11.8`), `@fortawesome/fontawesome-free@6.7.2`, dan `datatables.net-bs5@^1.13.11`; menghapus paket usang Bootstrap 4 (`datatables.net-bs4`, `popper.js`, `bootstrap-switch`, `tempusdominus-bootstrap-4`, `tempusdominus-core`, `jquery-slimscroll`, `jquery-sparkline`, `icheck`).
+   - Menambahkan filter `ModernBrowserCssFilter` pada `powerdnsadmin/assets.py` (menormalkan deklarasi `@charset` dan selector vendor sebelum `rcssmin`/`cssrewrite`) dan menempatkan `custom/css/custom.css` setelah `bootstrap-datepicker.css` agar gaya Dark Mode menang secara konsisten.
+   - Memastikan `docker/Dockerfile` menyalin direktori `/tmp/static/custom` ke image produksi bersama bundle terkompilasi (`login.css`, `login.js`, `main.css`, `main.js`, `validation.js`).
 
-2. **Antarmuka AdminLTE `3.2.0` & Bootstrap `4.6.2` Lengkap** (`package.json`, `yarn.lock`, `docker/Dockerfile`, `powerdnsadmin/assets.py`)
-   - Menyelaraskan `admin-lte@^3.2.0` (`3.2.0`) bersama `bootstrap@^4.6.2` dan memastikan `docker/Dockerfile` menyalin direktori `/tmp/static/custom` ke image produksi.
-   - Menambahkan komponen navbar, pencarian sidebar, dan panel kostumisasi UI (`includes/adminlte_navbar_tools.html`, `includes/adminlte_sidebar_search.html`, `includes/adminlte_control_sidebar.html`, `static/custom/js/adminlte-features.js`, `static/custom/css/custom.css`): Dark Mode persisten (`#pda-dark-mode-toggle`), opsi tata letak navbar/sidebar/footer, pilihan tema warna, `window.pdaToast`, CardWidget collapse/maximize, tombol kembali ke atas (`#pda-back-to-top`), dan badge status mode Maintenance.
-   - Menambahkan modal konfirmasi penghapusan zona berbasis AJAX yang aman (`includes/dashboard_zone_delete.html`, `static/custom/js/dashboard-zone-delete.js`).
+2. **Kerangka Aplikasi AdminLTE 4, Offcanvas & Fitur Bootstrap 5** (`base.html`, `1base.html`, `includes/*.html`, `static/custom/`)
+   - Memigrasi kerangka shell utama ke AdminLTE 4 (`.app-wrapper`, `.app-header`, `.app-sidebar`, `.sidebar-brand`, `.sidebar-wrapper`, `.sidebar-menu` dengan `data-lte-toggle="treeview"`, `.nav-arrow`, `.app-main`, `.app-content-header`, `.app-content`, `.app-footer`) disertai skrip pre-paint `data-bs-theme` pada `<head>` untuk mencegah kilasan mode terang.
+   - Mengganti control sidebar v3 menjadi **Bootstrap 5 Offcanvas** (`#pda-customizer-offcanvas`), memperbarui `window.pdaToast` ke komponen asli **`bootstrap.Toast`** anti-XSS, mengadopsi `.navbar-search-field`, `SidebarSearch` asli (`data-lte-toggle="sidebar-search"` + `[data-lte-search-empty]`), `data-lte-toggle="fullscreen"`, `data-lte-toggle="card-collapse"` / `card-maximize`, badge Maintenance (`.text-bg-warning`), dan tombol gulir ke atas (`#pda-back-to-top`).
+   - Memperbaiki deteksi modal timeout (`.hasClass('show')`) dan memindahkan `showErrorModal` / `showSuccessModal` ke luar guard kondisional `warn_session_timeout` pada `base.html` dan `1base.html`.
 
-### 🔐 Keamanan, DNS & Skema Basis Data
+3. **Migrasi Templat Menyeluruh & Kompatibilitas Tema Kustom** (`powerdnsadmin/templates/`, `static/custom/js/custom.js`, `static/custom/css/custom.css`)
+   - Memigrasi templat dashboard, editor zona/record/templat, halaman admin/riwayat, profil pengguna, autentikasi/OTP, maintenance, dan halaman error ke Bootstrap 5 (`data-bs-*`, `.btn-close`, `.ms-*`/`.me-*`, `.float-start`/`.float-end`, `.form-check.form-switch`, `.text-bg-*`, `.visually-hidden`, `.w-100`).
+   - Menambahkan helper aman `window.pdaShowModal` / `window.pdaHideModal` berbasis `bootstrap.Modal.getOrCreateInstance` (beserta cadangan `$.fn.modal`), memperbaiki referensi `window.$SCRIPT_ROOT` pada `dashboard.html`, menambahkan ID sinkronisasi reset filter tab di `admin_history.html`, serta mempertahankan seluruh tema login/register kustom (`login.html`, `2login.html`–`9login.html`, `register.html`), `multiSelect` + `quicksearch`, `bootstrap-datepicker`, `jTimeout`, dan Knockout `AuthenticationSettingsModel`.
 
-1. **Enkripsi Sesi TOTP 160-bit Tervalidasi & Pengerasan Autentikasi** (`powerdnsadmin/lib/totp.py`, `powerdnsadmin/models/user.py`)
-   - Menambahkan kolom `otp_pending_secret` (`f6e5d4c3b2a1_add_otp_pending_secret.py`), memperlebar `user.otp_secret` menjadi `VARCHAR(64)` (`e5f6a7b8c9d0_widen_user_otp_secret.py`), mewajibkan entropi minimal `112-bit` pada aktivasi TOTP baru sambil tetap mempertahankan verifikasi `LegacyTOTP` 80-bit bagi akun lama.
-   - Memisahkan logika otorisasi dan skema ke modul khusus (`apikey_authorization.py`, `user_authorization.py`, `schema.py`, `services/base.py`), menambahkan endpoint `GET /healthcheck` (`powerdnsadmin/routes/index.py`), serta menambahkan dukungan opt-in tipe record DNS `APL`, `HTTPS`, dan `SVCB`.
+### ✨ Modernisasi Stack Backend & SQLAlchemy 2.0
 
-2. **Integritas Relasi Riwayat & Indeks Komposit** (`e3f4a5b6c7d8_set_null_history_domain_on_delete.py`)
-   - Memperbarui foreign key `history.domain_id` dengan `ondelete="SET NULL"` disertai pembersihan baris yatim lintas SQLite/MySQL/PostgreSQL, menambahkan indeks komposit (`history`, `domain_user`, `account_user`, `domain_setting`), dan menormalkan payload `null` di `powerdnsadmin/lib/history.py`.
+1. **Peningkatan Dependensi Inti Python** (`requirements.txt`, `pyproject.toml`, `tests/unit/test_stack_and_adminlte.py`)
+   - Memperbarui pin ke `Flask==3.1.3`, `Flask-Migrate==4.1.0`, `Flask-SQLAlchemy==3.1.1`, `Flask-Session==0.8.0`, `SQLAlchemy==2.0.59`, `jsonschema[format-nongpl]==4.26.0`, dan `itsdangerous==2.2.0` dengan tetap mendukung penuh Python `>= 3.10` (`alpine:3.17` hingga Python `3.14`).
+   - Mengganti pemanggilan `.query.get(...)` usang menjadi SQLAlchemy 2.0 `db.session.get(...)`, mengganti default `datetime.utcnow` di `powerdnsadmin/models/history.py` menjadi `_naive_utcnow()`, serta mengganti nama model sesi internal menjadi `_SessionModel` di `powerdnsadmin/__init__.py`.
 
-### 🐛 Audit 38 Pilar, Perbaikan Bug & Kepatuhan Linter
+### 🔐 Pengerasan Keamanan, OAuth/OIDC/SAML, Stabilitas & Skema Database (Fase 1–5)
 
-1. **Perbaikan Backend, Keamanan & Kebocoran Resource** (`powerdnsadmin/`)
-   - Mencegah `UnboundLocalError` pada variabel `domain_master_ips` di `powerdnsadmin/routes/domain.py`.
-   - Mengganti `yaml.load(..., Loader)` menjadi `yaml.safe_load(...)` (CWE-502) pada `powerdnsadmin/lib/validators.py` dan `powerdnsadmin/routes/index.py`.
-   - Menambahkan timeout permintaan HTTP backend pada `powerdnsadmin/lib/helper.py`, menutup seluruh file handle SAML menggunakan context manager (`_read_text_file`) + guard `None` di `powerdnsadmin/services/saml.py`, memperbaiki mutasi list saat iterasi di `powerdnsadmin/routes/admin.py`, mengamankan parsing JSON/role API di `powerdnsadmin/routes/api.py`, menambahkan guard regex `None` pada `get_reverse_domain_name` di `powerdnsadmin/models/domain.py`, dan memperbaiki parsing boolean env `SERVER_EXTERNAL_SSL` di `powerdnsadmin/default_config.py`.
+1. **Fase 1–2 — Kontrol Akses, RBAC & Keamanan Akun** (`apikey_authorization.py`, `user_authorization.py`, `routes/api.py`, `routes/admin.py`, `routes/domain.py`)
+   - Memblokir manipulasi body `record/update` lintas zona, menambahkan URL-encoding nama zona dan penyaringan override domain pada aksi `update-from-master`, mengisolasi peran Operator agar tidak dapat mengelola akun/API key Administrator atau memanipulasi collation, menutup oracle keberadaan ID `ApiKey` bagi pengguna biasa, mencegah pencatatan hash bcrypt ke log saat membuat API key, mempertahankan hash kata sandi lama saat pembaruan kosong, serta menutup celah backdoor kata sandi lokal pada akun eksternal dan kebocoran sesi.
 
-2. **Perbaikan Templat HTML/Jinja2, JavaScript & Formatting** (`powerdnsadmin/templates/`, `powerdnsadmin/static/custom/`)
-   - Memperbaiki tag penutup `<div>` yang hilang/yatim serta struktur tabel pada `admin_history.html`, `admin_history_table.html`, `domain_setting.html`, dan `1register.html`; memperbaiki ID duplikat pada `domain_setting.html`, `admin_edit_key.html`, dan `admin_global_search.html`; mengganti tombol bersarang di dalam tautan, memperbaiki `aria-hidden` pada tombol fokus, menghapus komentar kondisional yatim/CSRF duplikat pada `resend_confirmation_email.html`, dan memperbaiki `ReferenceError: data is not defined` di skrip `admin_history.html`.
-   - Menambahkan sanitasi HTML (`_escapeHtml`), memperbaiki redeklarasi `var i` serta variabel global implisit di `custom.js`, menyelaraskan formatting Prettier & `shfmt`, menaikkan versi `0.4.6` / `0.4.6-alsyundawy`, dan memperbarui seluruh dokumentasi berbahasa Inggris serta Indonesia (`README.md`, `CHANGELOG.md`, `docnote/changelog.md`, `docs/`).
+2. **Fase 3 — Pengerasan Autentikasi OAuth2, OIDC & SAML** (`powerdnsadmin/services/{azure,github,google,oidc,saml,base}.py`, `routes/index.py`)
+   - Memastikan cakupan `openid` selalu ditambahkan (`_ensure_openid_scope`), menggabungkan klaim `userinfo` dan `id_token` (`_merge_oidc_claims`), menyelaraskan callback Authlib `update_token` agar menerima `**kwargs` dan mempertahankan token, mengubah rute callback OAuth menjadi rute statis anti-XSS terpantul, menangani ketidaksesuaian parameter `state` secara aman, menangani kondisi username OIDC yang kosong, mengarahkan logout SAML ke `index.login` dengan pencatatan audit username/OIDC, serta menggunakan context manager UTF-8 (`_read_text_file`) + guard `None` IdP di `saml.py`.
+
+3. **Fase 4 — Stabilitas Runtime, IDN, Riwayat & Keamanan** (`lib/{history,utils,validators,helper}.py`, `default_config.py`, `models/domain.py`, `routes/domain.py`)
+   - Menambahkan normalisasi payload di `powerdnsadmin/lib/history.py` untuk menangani komentar bernilai `null` serta flag `disabled` kosong/`null`, memperbaiki normalisasi IDN multi-label di `pretty_domain_name`, menambahkan guard nilai `null` pada `display_master_name` (`lib/utils.py`) dan `dashboard_domain.html`, mengembalikan JSON `404` untuk rute `/api/v1/*` yang tidak dikenal, melakukan URL-encoding karakter `/` saat penghapusan zona API disertai pembersihan `domain_id` riwayat, menonaktifkan sinkronisasi foreground pemblokir pada `/dashboard` bagi pengguna biasa, memperbaiki potensi `UnboundLocalError` pada `domain_master_ips`, mengganti `yaml.load(..., Loader)` dengan `yaml.safe_load` (CWE-502), menambahkan timeout permintaan HTTP backend, guard regex `None` pada `get_reverse_domain_name`, dan perbaikan parsing boolean env `SERVER_EXTERNAL_SSL`.
+
+4. **Fase 5 — Enkripsi TOTP 160-bit, Integritas FK & Fitur DNS Baru** (`lib/totp.py`, `models/user.py`, `routes/{index,domain}.py`, `migrations/versions/`)
+   - Menambahkan kolom `otp_pending_secret` (`f6e5d4c3b2a1_add_otp_pending_secret.py`), memperlebar `user.otp_secret` menjadi `VARCHAR(64)` (`e5f6a7b8c9d0_widen_user_otp_secret.py`), mewajibkan entropi minimal `112-bit` untuk aktivasi TOTP baru sekaligus mempertahankan `LegacyTOTP` untuk akun lama dan kebijakan API key, serta merekonstruksi foreign key `history.domain_id` dengan `ON DELETE SET NULL` disertai 4 indeks komposit (`e3f4a5b6c7d8_set_null_history_domain_on_delete.py`).
+   - Menambahkan endpoint stateless `GET /healthcheck` dan `/ping` tanpa mutasi sesi maupun penyisipan tabel sesi DB, dukungan opt-in tipe record `APL`, `HTTPS`, dan `SVCB` beserta modal editor kustomnya, atribut `action` eksplisit pada form login, serta fitur asinkron **Remove Zone** JSON + modal konfirmasi (`includes/dashboard_zone_delete.html`, `dashboard-zone-delete.js`).
+
+### 🐛 Audit 38 Pilar, Pengujian Regresi & Verifikasi Menyeluruh
+
+- Menambahkan pengujian unit dan integrasi regresi lengkap (`test_phase1_phase2_security.py`, `test_phase3_oauth_oidc_saml.py`, `test_phase4_stability.py`, `test_phase5_enhancements.py`, `test_stack_and_adminlte.py`) termasuk pemindaian templat otomatis untuk memastikan nol atribut usang Bootstrap 4 / AdminLTE 3.
+- Terverifikasi penuh lewat `flask assets build`, roundtrip migrasi Alembic (`upgrade -> downgrade base -> upgrade`), `78` pengujian unit & integrasi API yang seluruhnya lulus, verifikasi antarmuka langsung pada Chromium headless melintasi 17 rute aktif (`0` error konsol, `0` error halaman, `0` aset gagal dimuat, Dark Mode & Offcanvas & Toast & DataTables & multiSelect berfungsi normal), serta validasi multi-linter (`ruff`, `flake8`, `shfmt`, `shellcheck`, `actionlint`, `yamllint`, `djlint`, `prettier`, `markdownlint-cli2`) dan pembaruan dokumentasi (`README.md`, `CHANGELOG.md`, `docnote/changelog.md`, `docs/`).
 
 ---
 

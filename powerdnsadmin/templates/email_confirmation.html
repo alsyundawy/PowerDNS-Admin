@@ -10,22 +10,21 @@
     {% assets "css_login" -%}
         <link rel="stylesheet" href="{{ ASSET_URL }}">
     {%- endassets %}
-    <![endif]-->
 </head>
 <body class="hold-transition register-page">
-<section class="content">
+<section class="app-content">
     <div class="error-page">
         <div class="error-content">
             {% if status == 1 %}
                 <h3>
-                    <i class="fa fa-thumbs-o-up text-success"></i> Email verification successful!
+                    <i class="fa-regular fa-thumbs-up text-success"></i> Email verification successful!
                 </h3>
                 <p>
                     You have confirmed your account. <a href="{{ url_for('index.login') }}">Click here</a> to login.
                 </p>
             {% elif status == 2 %}
                 <h3>
-                    <i class="fa fa-hand-stop-o text-info"></i> Already verified!
+                    <i class="fa-regular fa-hand text-info"></i> Already verified!
                 </h3>
                 <p>
                     You have confirmed your account already. <a href="{{ url_for('index.login') }}">Click here</a> to
@@ -33,7 +32,7 @@
                 </p>
             {% else %}
                 <h3>
-                    <i class="fa fa-warning text-yellow"></i> Email verification failed!
+                    <i class="fa-solid fa-triangle-exclamation text-warning"></i> Email verification failed!
                 </h3>
                 <p>
                     The confirmation link is invalid or has expired. <a

@@ -13,61 +13,58 @@
 </head>
 <body class="hold-transition register-page">
 <div class="register-box">
-    <div class="register-logo">
-        <a href="{{ url_for('index.index') }}"><b>PowerDNS</b>-Admin</a>
-    </div>
-    <div class="register-box-body">
-        {% if error %}
-            <div class="alert alert-danger alert-dismissible">
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                {{ error }}
-            </div>
-        {% endif %}
-        <p>
-            Enter your email address to get account confirmation link.
-        </p>
-        <form method="post" data-toggle="validator">
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-            <div class="form-group has-feedback">
-                <input type="email" name="email" class="form-control" placeholder="Email address"
-                       data-error="Please input your email" required>
-                <span class="glyphicon glyphicon-envelope form-control-feedback"></span>
-                <span class="help-block with-errors"></span>
-            </div>
-            <div class="row">
-                <div class="col-xs-4 pull-left">
-                    <button type="button" class="btn btn-flat btn-block" id="button_back">Back</button>
+    <div class="card card-outline card-primary shadow">
+        <div class="card-header text-center">
+            <a href="{{ url_for('index.index') }}" class="h3"><b>PowerDNS</b>-Admin</a>
+        </div>
+        <div class="card-body register-card-body">
+            {% if error %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    {{ error }}
                 </div>
-                <div class="col-xs-4 pull-right">
-                    <button type="submit" class="btn btn-flat btn-primary btn-block">Resend</button>
+            {% endif %}
+            <p>
+                Enter your email address to get account confirmation link.
+            </p>
+            <form method="post">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-envelope"></i>
+                        </span>
+                        <input type="email" name="email" class="form-control" placeholder="Email address" required>
+                    </div>
                 </div>
-                <!-- /.col -->
-            </div>
-            <div class="form-group">
-                <p>
-                    {% if status == 0 %}
-                        <span class="text-danger">Email not found!</span>
-                    {% elif status == 1 %}
-                        <span class="text-danger">Email already confirmed!</span>
-                    {% elif status == 2 %}
-                        <span class="text-success">Confirmation email sent!</span>
-                    {% endif %}
-                </p>
-            </div>
-        </form>
+                <div class="d-flex justify-content-between gap-2">
+                    <button type="button" class="btn btn-secondary" id="button_back">Back</button>
+                    <button type="submit" class="btn btn-primary flex-grow-1">Resend</button>
+                </div>
+                <div class="mt-3">
+                    <p class="mb-0">
+                        {% if status == 0 %}
+                            <span class="text-danger">Email not found!</span>
+                        {% elif status == 1 %}
+                            <span class="text-danger">Email already confirmed!</span>
+                        {% elif status == 2 %}
+                            <span class="text-success">Confirmation email sent!</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </form>
+        </div>
     </div>
-    <!-- /.register-box-body -->
 </div>
-<!-- /.register-box -->
 <div class="text-center pt-3">
     <p>Powered by <a href="https://powerdnsadmin.org" target="_blank">PowerDNS-Admin</a></p>
 </div>
 
 {% assets "js_login" -%}
-    <script type="text/javascript" src="{{ ASSET_URL }}"></script>
+    <script src="{{ ASSET_URL }}"></script>
 {%- endassets %}
 {% assets "js_validation" -%}
-    <script type="text/javascript" src="{{ ASSET_URL }}"></script>
+    <script src="{{ ASSET_URL }}"></script>
 {%- endassets %}
 <script>
     $(function () {

@@ -3,16 +3,16 @@
 {% block title %}<title>Basic Settings - {{ SITE_NAME }}</title>{% endblock %}
 
 {% block dashboard_stat %}
-    <div class="content-header">
+    <div class="app-content-header">
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">Basic Settings</h1>
+                    <h1 class="m-0 fs-3 text-dark">Basic Settings</h1>
                 </div>
                 <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
+                    <ol class="breadcrumb float-sm-end">
                         <li class="breadcrumb-item"><a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a></li>
-                        <li class="breadcrumb-item active">Basic Settings</li>
+                        <li class="breadcrumb-item active" aria-current="page">Basic Settings</li>
                     </ol>
                 </div>
             </div>
@@ -21,7 +21,7 @@
 {% endblock %}
 
 {% block content %}
-    <section class="content">
+    <section class="app-content">
         <div class="container-fluid">
             <div class="card card-outline card-primary shadow">
                 <div class="card-header with-border">
@@ -65,7 +65,7 @@
                                     </td>
                                     <td>
                                         <button type="button" class="btn btn-primary setting-save-button"
-                                                id="{{ setting }}" data-target="value{{ loop.index }}">
+                                                id="{{ setting }}" data-setting-target="value{{ loop.index }}">
                                             <i class="fa-solid fa-save"></i>&nbsp;Save
                                         </button>
                                     </td>
@@ -103,7 +103,7 @@
 
         $(document.body).on('click', '.setting-save-button', function () {
             var setting = $(this).prop('id');
-            var target = $(this).data('target');
+            var target = $(this).attr('data-setting-target');
             var value = $('#' + target).val();
             var postdata = {
                 'value': value,

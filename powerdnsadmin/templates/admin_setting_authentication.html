@@ -3,17 +3,17 @@
 {% block title %}<title>Authentication Settings - {{ SITE_NAME }}</title>{% endblock %}
 
 {% block dashboard_stat %}
-    <div class="content-header">
+    <div class="app-content-header">
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">Authentication Settings</h1>
+                    <h1 class="m-0 fs-3 text-dark">Authentication Settings</h1>
                 </div>
                 <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
+                    <ol class="breadcrumb float-sm-end">
                         <li class="breadcrumb-item"><a href="{{ url_for('dashboard.dashboard') }}">Home</a></li>
                         <li class="breadcrumb-item">Settings</li>
-                        <li class="breadcrumb-item active">Authentication Settings</li>
+                        <li class="breadcrumb-item active" aria-current="page">Authentication Settings</li>
                     </ol>
                 </div>
             </div>
@@ -22,7 +22,7 @@
 {% endblock %}
 
 {% block content %}
-    <section class="content">
+    <section class="app-content">
         <div class="container-fluid">
             <div class="row">
                 <div class="col-12">
@@ -36,32 +36,29 @@
                                 <div class="overlay-wrapper" data-bind="visible: loading() || saving()">
                                     <div class="overlay">
                                         <i class="fas fa-3x fa-sync-alt fa-spin"></i>
-                                        <div class="text-bold pt-2 pl-2"
+                                        <div class="fw-bold pt-2 ps-2"
                                              data-bind="text: (loading() ? 'Loading' : 'Saving') + ' settings...'"></div>
                                     </div>
                                 </div>
                                 <!-- /.overlay-wrapper -->
-                                <div class="alert alert-dismissible alert-success" style="display: none;"
-                                     data-bind="visible: saved">
-                                    <button type="button" class="close" aria-label="Close"
-                                            data-bind="click: saved(false)"><span aria-hidden="true">×</span>
-                                    </button>
+                                <div class="alert alert-dismissible alert-success fade show" style="display: none;"
+                                     role="alert" data-bind="visible: saved">
+                                    <button type="button" class="btn-close" aria-label="Close"
+                                            data-bind="click: saved(false)"></button>
                                     <h5><i class="icon fas fa-check"></i> Saved!</h5>
                                     These settings have been saved to the database.
                                 </div>
-                                <div class="alert alert-dismissible alert-danger" style="display: none;"
-                                     data-bind="visible: save_failed">
-                                    <button type="button" class="close" aria-label="Close"
-                                            data-bind="click: save_failed(false)"><span aria-hidden="true">×</span>
-                                    </button>
+                                <div class="alert alert-dismissible alert-danger fade show" style="display: none;"
+                                     role="alert" data-bind="visible: save_failed">
+                                    <button type="button" class="btn-close" aria-label="Close"
+                                            data-bind="click: save_failed(false)"></button>
                                     <h5><i class="icon fas fa-ban"></i> Error!</h5>
                                     These settings could <strong>not</strong> be saved to the database!
                                 </div>
-                                <div class="alert alert-dismissible" style="display: none;"
-                                     data-bind="visible: messages().length, class: 'alert alert-dismissible alert-' + messages_class()">
-                                    <button type="button" class="close" aria-label="Close"
-                                            data-bind="click: messages([])"><span aria-hidden="true">×</span>
-                                    </button>
+                                <div class="alert alert-dismissible fade show" style="display: none;"
+                                     role="alert" data-bind="visible: messages().length, class: 'alert alert-dismissible fade show alert-' + messages_class()">
+                                    <button type="button" class="btn-close" aria-label="Close"
+                                            data-bind="click: messages([])"></button>
                                     <h5><i class="icon fas fa-info"></i> Additional Information</h5>
                                     <ul data-bind="foreach: messages">
                                         <li data-bind="text: $data"></li>
@@ -72,35 +69,35 @@
                                         <li class="nav-item">
                                             <a data-tab="local"
                                                data-bind="click: onTabClick, class: 'nav-link' + (tab_active() == 'local' ? ' active' : '')"
-                                               href="#" data-toggle="pill" role="tab">Local</a>
+                                               href="#" data-bs-toggle="tab" role="tab">Local</a>
                                         </li>
                                         <li class="nav-item">
                                             <a data-tab="ldap"
                                                data-bind="click: onTabClick, class: 'nav-link' + (tab_active() == 'ldap' ? ' active' : '')"
-                                               href="#" data-toggle="pill" role="tab">LDAP</a>
+                                               href="#" data-bs-toggle="tab" role="tab">LDAP</a>
                                         </li>
                                         <li class="nav-item">
                                             <a data-tab="google"
                                                data-bind="click: onTabClick, class: 'nav-link' + (tab_active() == 'google' ? ' active' : '')"
-                                               href="#" data-toggle="pill" role="tab">Google
+                                               href="#" data-bs-toggle="tab" role="tab">Google
                                                 OAuth</a>
                                         </li>
                                         <li class="nav-item">
                                             <a data-tab="github"
                                                data-bind="click: onTabClick, class: 'nav-link' + (tab_active() == 'github' ? ' active' : '')"
-                                               href="#" data-toggle="pill" role="tab">GitHub
+                                               href="#" data-bs-toggle="tab" role="tab">GitHub
                                                 OAuth</a>
                                         </li>
                                         <li class="nav-item">
                                             <a data-tab="azure"
                                                data-bind="click: onTabClick, class: 'nav-link' + (tab_active() == 'azure' ? ' active' : '')"
-                                               href="#" data-toggle="pill" role="tab">Azure
+                                               href="#" data-bs-toggle="tab" role="tab">Azure
                                                 OAuth</a>
                                         </li>
                                         <li class="nav-item">
                                             <a data-tab="oidc"
                                                data-bind="click: onTabClick, class: 'nav-link' + (tab_active() == 'oidc' ? ' active' : '')"
-                                               href="#" data-toggle="pill" role="tab">OpenID
+                                               href="#" data-bs-toggle="tab" role="tab">OpenID
                                                 Connect OAuth</a>
                                         </li>
                                     </ul>
@@ -303,10 +300,9 @@
                                             <div class="row">
                                                 <div class="col-12 col-sm-6 col-lg-4">
                                                     {% if error %}
-                                                        <div class="alert alert-danger alert-dismissible">
-                                                            <button type="button" class="close" data-dismiss="alert"
-                                                                    aria-label="Close"><span aria-hidden="true">&times;</span>
-                                                            </button>
+                                                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                                            <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                                                    aria-label="Close"></button>
                                                             <h4><i class="icon fa fa-ban"></i> Error!</h4>
                                                             {{ error }}
                                                         </div>

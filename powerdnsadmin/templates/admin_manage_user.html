@@ -3,16 +3,16 @@
 {% block title %}<title>Users - {{ SITE_NAME }}</title>{% endblock %}
 
 {% block dashboard_stat %}
-    <div class="content-header">
+    <div class="app-content-header">
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">Users</h1>
+                    <h1 class="m-0 fs-3 text-dark">Users</h1>
                 </div>
                 <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
+                    <ol class="breadcrumb float-sm-end">
                         <li class="breadcrumb-item"><a href="{{ url_for('dashboard.dashboard') }}">Home</a></li>
-                        <li class="breadcrumb-item active">Users</li>
+                        <li class="breadcrumb-item active" aria-current="page">Users</li>
                     </ol>
                 </div>
             </div>
@@ -21,7 +21,7 @@
 {% endblock %}
 
 {% block content %}
-    <section class="content">
+    <section class="app-content">
         <div class="container-fluid">
             <div class="row">
                 <div class="col-12">
@@ -57,7 +57,7 @@
                                     <tr class="odd gradeX">
                                         <td>{{ user.username }}
                                             {% if user.otp_secret_is_legacy %}
-                                                <span class="badge badge-warning"
+                                                <span class="badge text-bg-warning"
                                                       title="Two-factor enrollment uses a legacy-strength secret key">legacy 2FA</span>
                                             {% endif %}
                                         </td>
@@ -86,7 +86,7 @@
                                         <td>
                                             <div class="dropdown">
                                                 <button class="btn btn-primary dropdown-toggle" type="button"
-                                                        id="dropdownMenu-{{ user.id }}" data-toggle="dropdown" aria-haspopup="true"
+                                                        id="dropdownMenu-{{ user.id }}" data-bs-toggle="dropdown"
                                                         aria-expanded="false"
                                                         {% if current_user.role.name=='Operator' and user.role.name=='Administrator' %}disabled{% endif %}>
                                                     <i class="fa-solid fa-bars"></i>
@@ -101,7 +101,7 @@
                                                         <button type="button"
                                                                 class="dropdown-item btn-secondary button_delete"
                                                                 id="{{ user.username }}">
-                                                            <span style="color: red;">
+                                                            <span class="text-danger">
                                                                 <i class="fa-solid fa-trash"></i>&nbsp;Delete User
                                                             </span>
                                                         </button>
@@ -150,16 +150,16 @@
             var info = "Are you sure you want to revoke all privileges for user " + username +
                 "? They will not able to access any zone.";
             modal.find('.modal-body p').text(info);
-            modal.find('#button_revoke_confirm').click(function () {
+            modal.find('#button_revoke_confirm').off('click').on('click', function () {
                 var postdata = {
                     'action': 'revoke_user_privileges',
                     'data': username,
                     '_csrf_token': '{{ csrf_token() }}'
                 }
                 applyChanges(postdata, $SCRIPT_ROOT + '/admin/manage-user', true);
-                modal.modal('hide');
+                window.pdaHideModal(modal);
             })
-            modal.modal('show');
+            window.pdaShowModal(modal);
         });
 
         // handle deletion of user
@@ -168,16 +168,16 @@
             var username = $(this).prop('id');
             var info = "Are you sure you want to delete user " + username + "?";
             modal.find('.modal-body p').text(info);
-            modal.find('#button_delete_confirm').click(function () {
+            modal.find('#button_delete_confirm').off('click').on('click', function () {
                 var postdata = {
                     'action': 'delete_user',
                     'data': username,
                     '_csrf_token': '{{ csrf_token() }}'
                 }
                 applyChanges(postdata, $SCRIPT_ROOT + '/admin/manage-user', false, true);
-                modal.modal('hide');
+                window.pdaHideModal(modal);
             })
-            modal.modal('show');
+            window.pdaShowModal(modal);
         });
 
         // handle user role changing
@@ -198,23 +198,21 @@
 {% endblock %}
 
 {% block modals %}
-    <div class="modal fade" id="modal_revoke">
+    <div class="modal fade" id="modal_revoke" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p></p>
+                    <p>&nbsp;</p>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary float-right" data-dismiss="modal">
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         Close
                     </button>
-                    <button type="button" class="btn btn-danger float-right" id="button_revoke_confirm">
+                    <button type="button" class="btn btn-danger" id="button_revoke_confirm">
                         Revoke
                     </button>
                 </div>
@@ -222,23 +220,21 @@
         </div>
     </div>
 
-    <div class="modal fade" id="modal_delete">
+    <div class="modal fade" id="modal_delete" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p></p>
+                    <p>&nbsp;</p>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default float-right" data-dismiss="modal">
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         Close
                     </button>
-                    <button type="button" class="btn btn-danger float-right" id="button_delete_confirm">
+                    <button type="button" class="btn btn-danger" id="button_delete_confirm">
                         Delete
                     </button>
                 </div>

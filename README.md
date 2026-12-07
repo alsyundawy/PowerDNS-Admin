@@ -22,20 +22,20 @@
 
 > **Languages / Bahasa:** English Documentation (`README.md`, [Wiki](docs/wiki/README.md), [CHANGELOG.md](CHANGELOG.md)) | [Catatan Teknis & Changelog Bahasa Indonesia (`docnote/changelog.md`)](docnote/changelog.md)
 
-A **modern, secure, and feature-rich** Web Management Interface for [PowerDNS](https://www.powerdns.com/), enhanced with advanced security hardening (CodeQL zero-alert compliance), Role-Based Access Control (RBAC), multi-backend authentication, dynamic zone templating, AdminLTE 3.2.0 dark mode & appearance customizer, modern runtime support (Python >= 3.10 through 3.14, Node.js 22 LTS, Debian 11/12 / Ubuntu 22.04/24.04), and automated database migration idempotency — maintained by **[@alsyundawy](https://github.com/alsyundawy)**.
+A **modern, secure, and feature-rich** Web Management Interface for [PowerDNS](https://www.powerdns.com/), enhanced with advanced security hardening (CodeQL zero-alert compliance), Role-Based Access Control (RBAC), multi-backend authentication, dynamic zone templating, AdminLTE `4.10.4` + Bootstrap `5.3.9` + Font Awesome `6.7.2` dark mode & appearance customizer, modern runtime support (Python >= 3.10 through 3.14, Node.js 22 LTS, Debian 11/12 / Ubuntu 22.04/24.04), and automated database migration idempotency — maintained by **[@alsyundawy](https://github.com/alsyundawy)**.
 
 ---
 
 ## 🌟 Key Features
 
-| Category               | Features                                                                                                                                                                     |
-| :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🌐 **Zone Management** | Forward & Reverse DNS (IPv4/IPv6 PTR), Zone Templating, IDN/Punycode, DNSSEC Management                                                                                      |
-| 🔐 **Authentication**  | Local, SAML 2.0, LDAP (OpenLDAP/Active Directory), OAuth2 (Google, GitHub, Azure, OpenID)                                                                                    |
-| 🛡️ **Security**        | TOTP 2FA with Replay Protection, RBAC, API Key Isolation, CSRF Protection, SSRF/XSS/LDAP Injection Hardening, `nosniff` API Headers, HttpOnly/Secure Session Cookie Defaults |
-| 📊 **Monitoring**      | Real-time PowerDNS Stats, Activity Logging, Audit Trail, Zone Change History                                                                                                 |
-| ⚡ **Automation**      | RESTful API for Zone/Record Automation, DynDNS2 Protocol, Docker & Compose Ready                                                                                             |
-| 🐍 **Compatibility**   | Python >= 3.10 (`alpine:3.17` 3.10–3.14), Node.js 22 LTS, Debian 11/12 & Ubuntu 22.04/24.04, Flask 3.1.3, Flask-SQLAlchemy 3.1.1, SQLAlchemy 2.0.59, AdminLTE 3.2.0          |
+| Category               | Features                                                                                                                                                                                                  |
+| :--------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🌐 **Zone Management** | Forward & Reverse DNS (IPv4/IPv6 PTR), Zone Templating, IDN/Punycode, DNSSEC Management                                                                                                                   |
+| 🔐 **Authentication**  | Local, SAML 2.0, LDAP (OpenLDAP/Active Directory), OAuth2 (Google, GitHub, Azure, OpenID)                                                                                                                 |
+| 🛡️ **Security**        | TOTP 2FA with Replay Protection, RBAC, API Key Isolation, CSRF Protection, SSRF/XSS/LDAP Injection Hardening, `nosniff` API Headers, HttpOnly/Secure Session Cookie Defaults                              |
+| 📊 **Monitoring**      | Real-time PowerDNS Stats, Activity Logging, Audit Trail, Zone Change History                                                                                                                              |
+| ⚡ **Automation**      | RESTful API for Zone/Record Automation, DynDNS2 Protocol, Docker & Compose Ready                                                                                                                          |
+| 🐍 **Compatibility**   | Python >= 3.10 (`alpine:3.17` 3.10–3.14), Node.js 22 LTS, Debian 11/12 & Ubuntu 22.04/24.04, Flask 3.1.3, Flask-SQLAlchemy 3.1.1, SQLAlchemy 2.0.59, AdminLTE 4.10.4, Bootstrap 5.3.9, Font Awesome 6.7.2 |
 
 ---
 
@@ -123,13 +123,13 @@ PowerDNS-Admin supports configuration via environment variables or custom config
 
 ## 📋 Changelog Summary
 
-### 🚀 [0.4.6-alsyundawy] — 2026-12-07
+### 🚀 [0.4.6-alsyundawy] — 2026-12-08
 
-> Core stack upgrade (`Flask 3.1.3`, `Flask-SQLAlchemy 3.1.1`, `Flask-Migrate 4.1.0`, `Flask-Session 0.8.0`, `SQLAlchemy 2.0.59`, `jsonschema 4.26.0`, `itsdangerous 2.2.0`), full AdminLTE `3.2.0` UI features (Dark Mode, Appearance Customizer, Search, Toasts), staged 160-bit TOTP enrollment, `ON DELETE SET NULL` history FK + composite indexes, `APL`/`HTTPS`/`SVCB` records, `/healthcheck`, and recursive 38-pillar audit across Python, templates, JS/CSS, Shell, and Dockerfiles.
+> Core stack upgrade (`Flask 3.1.3`, `Flask-SQLAlchemy 3.1.1`, `Flask-Migrate 4.1.0`, `Flask-Session 0.8.0`, `SQLAlchemy 2.0.59`, `jsonschema 4.26.0`, `itsdangerous 2.2.0`), full **AdminLTE `4.10.4` + Bootstrap `5.3.9` + Font Awesome `6.7.2`** UI migration (`datatables.net-bs5`, `data-bs-theme` Dark Mode, Offcanvas Appearance Customizer, `SidebarSearch`, `bootstrap.Toast`, Card Collapse/Maximize), Phases 1–5 security/OAuth/OIDC/SAML/stability/database enhancements, and recursive 38-pillar audit across Python, templates, JS/CSS, Shell, and Dockerfiles.
 
+- **AdminLTE `4.10.4` + Bootstrap `5.3.9` + Font Awesome `6.7.2` UI Migration** — Upgraded frontend dependencies (`admin-lte@4.10.4`, `bootstrap@5.3.9`, `@fortawesome/fontawesome-free@6.7.2`, `datatables.net-bs5`), added `ModernBrowserCssFilter` in `powerdnsadmin/assets.py`, migrated all App Shell/Dashboard/Zone/Admin/History/Profile/Auth/Error templates to BS5 (`data-bs-*`, `.btn-close`, `.form-check.form-switch`), upgraded customizer to Bootstrap 5 **Offcanvas** (`#pda-customizer-offcanvas`) and `window.pdaToast` to `bootstrap.Toast`, fixed null `domain.master` in `display_master_name` / `dashboard_domain.html`, and preserved all custom login/register themes (`login.html`, `2login.html`–`9login.html`, `register.html`), `multiSelect`, `bootstrap-datepicker`, and `jTimeout`.
 - **Stack Upgrade & SQLAlchemy 2.0 Modernization** — Upgraded `Flask==3.1.3`, `Flask-Migrate==4.1.0`, `Flask-SQLAlchemy==3.1.1`, `Flask-Session==0.8.0`, `SQLAlchemy==2.0.59`, `jsonschema[format-nongpl]==4.26.0`, and `itsdangerous==2.2.0`; replaced `.query.get()` with `db.session.get()`, updated model timestamps, and kept full Python `>= 3.10` (`alpine:3.17`) through Python `3.14` compatibility.
-- **Full AdminLTE `3.2.0` UI Suite** — Synced `admin-lte@^3.2.0` (`3.2.0`) + `bootstrap@^4.6.2`, copied `/tmp/static/custom` in `docker/Dockerfile`, and enabled persistent Dark Mode, Control Sidebar customizer, Sidebar/Navbar search, CardWidgets, Toasts, Preloader, Scroll-to-Top, Maintenance badge, and Remove Zone modal.
-- **Security, DNS & Schema Hardening** — Added staged `otp_pending_secret` + widened 64-char `otp_secret` (`>= 112`-bit floor + `LegacyTOTP`), `history.domain_id` `ON DELETE SET NULL` + 4 composite indexes, `APL`/`HTTPS`/`SVCB` record helpers, `/healthcheck` liveness probe, `yaml.safe_load` fixes (CWE-502), backend timeouts, closed SAML file handles, and HTML/JS structure & accessibility fixes.
+- **Security, OAuth/OIDC/SAML, Stability & Schema Hardening (Phases 1–5)** — Enforced cross-zone/RBAC/API-key/password isolation guards, hardened OIDC/OAuth2/SAML discovery/claims/tokens/logout and UTF-8 resource handling, added `lib/history.py` normalization & multilabel IDN/API error/timeout hardening, staged 160-bit `otp_pending_secret` + widened 64-char `otp_secret` (`>=112`-bit floor + `LegacyTOTP`), `history.domain_id` `ON DELETE SET NULL` + 4 composite indexes, `APL`/`HTTPS`/`SVCB` records, `/healthcheck`, and async **Remove Zone** modal.
 
 ### 🚀 [0.4.5-alsyundawy] — 2026-12-07
 

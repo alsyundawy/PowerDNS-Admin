@@ -10,17 +10,17 @@
 {% block title %}<title>{{ action_label }} Account - {{ SITE_NAME }}</title>{% endblock %}
 
 {% block dashboard_stat %}
-    <div class="content-header">
+    <div class="app-content-header">
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">{{ action_label }} Account</h1>
+                    <h1 class="m-0 fs-3 text-dark">{{ action_label }} Account</h1>
                 </div>
                 <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
+                    <ol class="breadcrumb float-sm-end">
                         <li class="breadcrumb-item"><a href="{{ url_for('dashboard.dashboard') }}">Home</a></li>
                         <li class="breadcrumb-item"><a href="{{ url_for('admin.manage_account') }}">Accounts</a></li>
-                        <li class="breadcrumb-item active">{{ action_label }} Account</li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ action_label }} Account</li>
                     </ol>
                 </div>
             </div>
@@ -29,7 +29,7 @@
 {% endblock %}
 
 {% block content %}
-    <section class="content">
+    <section class="app-content">
         <div class="container-fluid">
             <div class="row">
                 <div class="col-12 col-sm-6 col-lg-4">
@@ -43,23 +43,20 @@
                             <!-- /.card-header -->
                             <div class="card-body">
                                 {% if error %}
-                                    <div class="alert alert-danger alert-dismissible">
-                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                            <span aria-hidden="true">&times;</span>
-                                        </button>
+                                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                                         <h4><i class="fa-solid fa-ban"></i> Error!</h4>
                                         {{ error }}
                                     </div>
-                                    <span class="help-block">{{ error }}</span>
+                                    <span class="help-block text-danger">{{ error }}</span>
                                 {% endif %}
                                 <div
-                                    class="form-group has-feedback {% if invalid_accountname or duplicate_accountname %}has-error{% endif %}">
-                                    <label class="control-label" for="accountname">Name</label>
+                                    class="mb-3 {% if invalid_accountname or duplicate_accountname %}is-invalid{% endif %}">
+                                    <label class="form-label" for="accountname">Name</label>
                                     <input type="text" class="form-control" placeholder="Account Name (required)"
                                            name="accountname" id="accountname"
                                            {% if account %}value="{{ account.name }}" {% endif %}
                                            {% if not create %}disabled{% endif %} required>
-                                    <span class="form-control-feedback"></span>
                                     {% if invalid_accountname %}
                                         <span class="help-block text-danger">Cannot be blank and must only contain alphanumeric
                     characters{% if SETTING.get('account_name_extra_chars') %}, dots, hyphens or underscores{% endif %}.
@@ -68,26 +65,23 @@
                                         <span class="help-block text-danger">Account name already in use.</span>
                                     {% endif %}
                                 </div>
-                                <div class="form-group has-feedback">
-                                    <label class="control-label" for="accountdescription">Description</label>
+                                <div class="mb-3">
+                                    <label class="form-label" for="accountdescription">Description</label>
                                     <input type="text" class="form-control" placeholder="Account Description (optional)"
                                            name="accountdescription" id="accountdescription"
                                            {% if account %}value="{{ account.description }}" {% endif %}>
-                                    <span class="orm-control-feedback"></span>
                                 </div>
-                                <div class="form-group has-feedback">
-                                    <label class="control-label" for="accountcontact">Contact Person</label>
+                                <div class="mb-3">
+                                    <label class="form-label" for="accountcontact">Contact Person</label>
                                     <input type="text" class="form-control" placeholder="Contact Person (optional)"
                                            name="accountcontact" id="accountcontact"
                                            {% if account %}value="{{ account.contact }}" {% endif %}>
-                                    <span class="form-control-feedback"></span>
                                 </div>
-                                <div class="form-group has-feedback">
-                                    <label class="control-label" for="accountmail">Mail Address</label>
+                                <div class="mb-3">
+                                    <label class="form-label" for="accountmail">Mail Address</label>
                                     <input type="email" class="form-control" placeholder="Mail Address (optional)"
                                            name="accountmail" id="accountmail"
                                            {% if account %}value="{{ account.mail }}" {% endif %}>
-                                    <span class="form-control-feedback"></span>
                                 </div>
                             </div>
                             <!-- /.card-body -->
@@ -100,7 +94,7 @@
                                     associated with the account.
                                 </p>
                                 <p>Click on users to move between columns.</p>
-                                <div class="form-group col-2">
+                                <div class="mb-3">
                                     <select multiple="multiple" class="form-control" id="account_multi_user"
                                             name="account_multi_user">
                                         {% for user in users %}
@@ -120,13 +114,13 @@
                                 </p>
                                 <p>Hover over the red zone names to show the associated account. Click on zones to
                                     move between columns.</p>
-                                <div class="form-group col-2">
+                                <div class="mb-3">
                                     <select multiple="multiple" class="form-control" id="account_domains"
                                             name="account_domains">
                                         {% for domain in domains %}
                                             {% if account != None and domain.account_id != None and account.id != domain.account_id %}
                                                 {% with account_id=domain.account_id %}
-                                                    <option style="color: red" data-toggle="tooltip"
+                                                    <option class="text-danger" data-bs-toggle="tooltip"
                                                             title="Associated with: {{ accounts[account_id].name }}"
                                                             value="{{ domain.name }}">
                                                         {{ domain.name | pretty_domain_name }}
@@ -143,12 +137,12 @@
                                 </div>
                             </div>
                             <!-- /.card-body -->
-                            <div class="card-footer">
-                                <button type="button" class="btn btn-secondary float-left" title="Cancel"
+                            <div class="card-footer d-flex justify-content-between">
+                                <button type="button" class="btn btn-secondary" title="Cancel"
                                         onclick="window.location.href='{{ url_for('admin.manage_account') }}'">
                                     Cancel
                                 </button>
-                                <button type="submit" class="btn btn-primary float-right"
+                                <button type="submit" class="btn btn-primary"
                                         title="{{ action_label }} Account">
                                     {{ action_label }} Account
                                 </button>

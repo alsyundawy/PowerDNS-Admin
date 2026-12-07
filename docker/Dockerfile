@@ -45,7 +45,7 @@ COPY . /build
 COPY --from=assets /build/powerdnsadmin/static/node_modules /build/powerdnsadmin/static/node_modules
 
 # Prepare assets
-RUN sed -i -r -e "s|'rcssmin',\s?'cssrewrite'|'rcssmin'|g" /build/powerdnsadmin/assets.py && \
+RUN sed -i -r -e "s|[\"']rcssmin[\"'],\s?[\"']cssrewrite[\"']|'rcssmin'|g" /build/powerdnsadmin/assets.py && \
     flask assets build
 
 RUN mv /build/powerdnsadmin/static /tmp/static && \
@@ -56,7 +56,7 @@ RUN mv /build/powerdnsadmin/static /tmp/static && \
     cp -r /tmp/static/img /build/powerdnsadmin/static && \
     find /tmp/static/node_modules -name 'webfonts' -exec cp -r {} /build/powerdnsadmin/static \; && \
     find /tmp/static/node_modules -name 'fonts' -exec cp -r {} /build/powerdnsadmin/static \; && \
-    find /tmp/static/node_modules/icheck/skins/square -name '*.png' -exec cp {} /build/powerdnsadmin/static/generated \;
+    if [ -d /tmp/static/node_modules/multiselect/img ]; then cp /tmp/static/node_modules/multiselect/img/*.png /build/powerdnsadmin/static/img/; fi
 
 RUN { \
       echo "from flask_assets import Environment"; \

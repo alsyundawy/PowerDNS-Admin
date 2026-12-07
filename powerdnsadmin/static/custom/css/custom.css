@@ -7,13 +7,102 @@ table td {
   font-family: "Roboto Mono", monospace !important;
 }
 
-/*Fit default macbook screen*/
-.small-box .icon {
+/* Fit default macbook screen */
+.small-box .icon,
+.small-box .small-box-icon {
   font-size: 70px !important;
 }
 
 .btn {
-  padding: 5px 4px !important;
+  padding: 5px 8px;
+}
+
+/* Boxed layout parity with AdminLTE 4 CSS Grid */
+body.pda-layout-boxed {
+  background-color: var(--bs-tertiary-bg, #f4f6f9);
+}
+
+body.pda-layout-boxed .app-wrapper {
+  max-width: 1250px;
+  margin: 0 auto;
+  box-shadow:
+    0 0 1px rgba(0, 0, 0, 0.125),
+    0 1px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Compact typography & flat nav compatibility for AdminLTE 4.10.4 */
+body.text-sm {
+  font-size: 0.875rem;
+}
+
+body.nav-flat .sidebar-menu .nav-link,
+.nav-flat .nav-link {
+  border-radius: 0;
+}
+
+/* Navbar and Sidebar Extended Skins for Bootstrap 5.3.9 + AdminLTE 4.10.4 */
+.pda-bg-indigo {
+  background-color: #6610f2 !important;
+  color: #fff !important;
+}
+
+.pda-bg-navy {
+  background-color: #001f3f !important;
+  color: #fff !important;
+}
+
+.pda-bg-teal {
+  background-color: #20c997 !important;
+  color: #0f241e !important;
+}
+
+.app-sidebar.pda-bg-teal {
+  color: #fff !important;
+  background-color: #0f6853 !important;
+}
+
+.pda-bg-slate-info {
+  background-color: #13546c !important;
+  color: #fff !important;
+}
+
+/* Accent color customizers */
+body.accent-indigo a:not(.nav-link):not(.btn) {
+  color: #6610f2;
+}
+
+body.accent-navy a:not(.nav-link):not(.btn) {
+  color: #001f3f;
+}
+
+body.accent-teal a:not(.nav-link):not(.btn) {
+  color: #0d9488;
+}
+
+body.accent-info a:not(.nav-link):not(.btn) {
+  color: #0dcaf0;
+}
+
+body.accent-success a:not(.nav-link):not(.btn) {
+  color: #198754;
+}
+
+body.accent-warning a:not(.nav-link):not(.btn) {
+  color: #d97706;
+}
+
+body.accent-danger a:not(.nav-link):not(.btn) {
+  color: #dc3545;
+}
+
+[data-bs-theme="dark"] .accent-indigo a:not(.nav-link):not(.btn),
+body.dark-mode.accent-indigo a:not(.nav-link):not(.btn) {
+  color: #a98eda;
+}
+
+[data-bs-theme="dark"] .accent-navy a:not(.nav-link):not(.btn),
+body.dark-mode.accent-navy a:not(.nav-link):not(.btn) {
+  color: #6ea8fe;
 }
 
 /* Pretty JSON */
@@ -23,40 +112,62 @@ table td {
   padding: 10px 20px;
   margin: 20px;
 }
+
 .json-key {
   color: brown;
 }
+
 .json-value {
   color: navy;
 }
+
 .json-string {
   color: olive;
 }
 
-.user-footer {
+[data-bs-theme="dark"] .user-footer,
+.dark-mode .user-footer {
   background-color: #222d32 !important;
 }
 
 .ms-container {
   background-size: 20px 20px;
   background-position: center;
+  width: 100%;
+  max-width: 520px;
 }
 
 .search-input {
   width: 100%;
+  margin-bottom: 0.35rem;
 }
 
-.sidebar .image {
+.sidebar .image,
+.sidebar-wrapper .image {
   padding-top: 0.7em;
 }
-.sidebar .info {
+
+.sidebar .info,
+.sidebar-wrapper .info {
   color: #fff;
 }
-.sidebar .info p {
+
+.sidebar .info p,
+.sidebar-wrapper .info p {
   margin: 0;
 }
-.sidebar .info a {
+
+.sidebar .info a,
+.sidebar-wrapper .info a {
   font-size: 0.8em;
+}
+
+body.sidebar-mini.sidebar-collapse .app-sidebar:not(:hover) .user-panel .info {
+  display: none;
+}
+
+body.sidebar-mini.sidebar-collapse .app-sidebar:not(:hover) .user-panel {
+  justify-content: center;
 }
 
 /* Global Styles */
@@ -71,15 +182,18 @@ table.records thead th:last-of-type {
   width: 50px;
 }
 
-div.records > div.dataTables_wrapper > div.row:first-of-type {
+div.records > div.dataTables_wrapper > div.row:first-of-type,
+div.records > div.dt-container > div.row:first-of-type {
   margin: 0 0.5em 0 0.5em;
 }
 
-div.records > div.dataTables_wrapper > div.row:last-of-type {
+div.records > div.dataTables_wrapper > div.row:last-of-type,
+div.records > div.dt-container > div.row:last-of-type {
   margin: 0.4em 0.5em 0.4em 0.5em;
 }
 
-div.records > div.dataTables_wrapper table.dataTable {
+div.records > div.dataTables_wrapper table.dataTable,
+div.records > div.dt-container table.dataTable {
   margin: 0 !important;
 }
 /* stylelint-enable selector-class-pattern, declaration-block-single-line-max-declarations */
@@ -88,6 +202,7 @@ div.records > div.dataTables_wrapper table.dataTable {
   font-family: monospace;
   padding: 0 0.2em;
 }
+
 .diff::before {
   content: "\00a0";
   padding-right: 0.1em;
@@ -96,6 +211,7 @@ div.records > div.dataTables_wrapper table.dataTable {
 .diff-deletion {
   background-color: lightcoral;
 }
+
 .diff-deletion::before {
   content: "-";
 }
@@ -103,44 +219,92 @@ div.records > div.dataTables_wrapper table.dataTable {
 .diff-addition {
   background-color: lightgreen;
 }
+
 .diff-addition::before {
   content: "+";
 }
 
-/* AdminLTE 3.2.0 Dark Mode & Scroll-to-Top Enhancements */
+/* AdminLTE 4.10.4 + Bootstrap 5.3.9 Dark Mode Enhancements */
+[data-bs-theme="dark"] .text-dark,
 .dark-mode .text-dark {
   color: #f8f9fa !important;
 }
 
+[data-bs-theme="dark"] .app-content-header h1,
+.dark-mode .app-content-header h1,
 .dark-mode .content-header h1,
+[data-bs-theme="dark"] .breadcrumb-item.active,
 .dark-mode .breadcrumb-item.active {
   color: #e9ecef;
 }
 
+[data-bs-theme="dark"] .json-pre,
 .dark-mode .json-pre {
   background-color: #2b3035;
   border-color: #495057;
   color: #f8f9fa;
 }
 
+[data-bs-theme="dark"] .json-key,
 .dark-mode .json-key {
   color: #ff8a80;
 }
 
+[data-bs-theme="dark"] .json-value,
 .dark-mode .json-value {
   color: #82b1ff;
 }
 
+[data-bs-theme="dark"] .json-string,
 .dark-mode .json-string {
   color: #b9f6ca;
 }
 
+[data-bs-theme="dark"] .diff-deletion,
 .dark-mode .diff-deletion {
   background-color: #6b262c;
 }
 
+[data-bs-theme="dark"] .diff-addition,
 .dark-mode .diff-addition {
   background-color: #1f5330;
+}
+
+/* MultiSelect and Datepicker dark theme integration */
+[data-bs-theme="dark"] .ms-container .ms-selectable,
+[data-bs-theme="dark"] .ms-container .ms-selection {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}
+
+[data-bs-theme="dark"] .ms-container .ms-list {
+  border-color: var(--bs-border-color);
+}
+
+[data-bs-theme="dark"] .ms-container .ms-selectable li.ms-elem-selectable,
+[data-bs-theme="dark"] .ms-container .ms-selection li.ms-elem-selection {
+  color: var(--bs-body-color);
+  border-bottom-color: var(--bs-border-color);
+}
+
+[data-bs-theme="dark"] .ms-container .ms-selectable li.ms-hover,
+[data-bs-theme="dark"] .ms-container .ms-selection li.ms-hover {
+  background-color: #0d6efd;
+  color: #fff;
+}
+
+[data-bs-theme="dark"] .datepicker.datepicker-dropdown {
+  background-color: var(--bs-body-bg);
+  border-color: var(--bs-border-color);
+  color: var(--bs-body-color);
+}
+
+[data-bs-theme="dark"] .datepicker table tr td.day:hover,
+[data-bs-theme="dark"] .datepicker table tr td.focused,
+[data-bs-theme="dark"] .datepicker .datepicker-switch:hover,
+[data-bs-theme="dark"] .datepicker .prev:hover,
+[data-bs-theme="dark"] .datepicker .next:hover {
+  background-color: rgba(255, 255, 255, 0.12);
 }
 
 .back-to-top {

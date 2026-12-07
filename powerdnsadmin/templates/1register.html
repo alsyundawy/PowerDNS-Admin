@@ -7,7 +7,6 @@
     <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1" name="viewport">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.9.0/css/all.min.css">
     {% assets "css_login" -%}
         <link rel="stylesheet" href="{{ ASSET_URL }}">
     {%- endassets %}
@@ -27,67 +26,61 @@
         </div>
         <div class="card-body">
             {% if error %}
-                <div class="alert alert-danger alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     {{ error }}
                 </div>
             {% endif %}
             <p class="login-box-msg">Enter your personal details below</p>
-            <form action="{{ url_for('index.register') }}" method="post" validator>
+            <form action="{{ url_for('index.register') }}" method="post">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
 
-                <div class="form-group">
+                <div class="mb-3">
                     <div class="input-group">
-                        <div class="input-group-prepend">
-                  <span class="input-group-text">
-                    <i class="fas fa-user"></i>
-                  </span>
-                        </div>
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
                         <input type="text"
                                class="form-control {{ 'is-invalid' if 'firstname' in error_messages else '' }}"
                                placeholder="First Name" name="firstname" id="firstname"
                                value="{{ request.form.firstname }}" required>
                         {% if 'firstname' in error_messages %}
                             <div class="invalid-feedback">
-                                <i class="fas fa-exclamation-triangle"></i>
+                                <i class="fa-solid fa-triangle-exclamation"></i>
                                 {{ error_messages['firstname'] }}
                             </div>
                         {% endif %}
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="mb-3">
                     <div class="input-group">
-                        <div class="input-group-prepend">
-                  <span class="input-group-text">
-                    <i class="fas fa-user"></i>
-                  </span>
-                        </div>
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
                         <input type="text"
                                class="form-control {{ 'is-invalid' if 'lastname' in error_messages else '' }}"
                                placeholder="Last name" name="lastname" id="lastname" value="{{ request.form.lastname }}"
                                required>
                         {% if 'lastname' in error_messages %}
                             <div class="invalid-feedback">
-                                <i class="fas fa-exclamation-triangle"></i>
+                                <i class="fa-solid fa-triangle-exclamation"></i>
                                 {{ error_messages['lastname'] }}
                             </div>
                         {% endif %}
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="mb-3">
                     <div class="input-group">
-                        <div class="input-group-prepend">
-                  <span class="input-group-text">
-                    <i class="fas fa-envelope"></i>
-                  </span>
-                        </div>
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-envelope"></i>
+                        </span>
                         <input type="email" class="form-control {{ 'is-invalid' if 'email' in error_messages else '' }}"
                                placeholder="Email" name="email" id="email" value="{{ request.form.email }}" required>
                         {% if 'email' in error_messages %}
                             <div class="invalid-feedback">
-                                <i class="fas fa-exclamation-triangle"></i>
+                                <i class="fa-solid fa-triangle-exclamation"></i>
                                 {{ error_messages['email'] }}
                             </div>
                         {% endif %}
@@ -96,58 +89,52 @@
 
                 <p class="login-box-msg">Enter your account details below</p>
 
-                <div class="form-group">
+                <div class="mb-3">
                     <div class="input-group">
-                        <div class="input-group-prepend">
-                  <span class="input-group-text">
-                    <i class="fas fa-user"></i>
-                  </span>
-                        </div>
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
                         <input type="text"
                                class="form-control {{ 'is-invalid' if 'username' in error_messages else '' }}"
                                placeholder="Username" name="username" id="username" value="{{ request.form.username }}"
                                required>
                         {% if 'username' in error_messages %}
                             <div class="invalid-feedback">
-                                <i class="fas fa-exclamation-triangle"></i>
+                                <i class="fa-solid fa-triangle-exclamation"></i>
                                 {{ error_messages['username'] }}
                             </div>
                         {% endif %}
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="mb-3">
                     <div class="input-group">
-                        <div class="input-group-prepend">
-                  <span class="input-group-text">
-                    <i class="fas fa-lock"></i>
-                  </span>
-                        </div>
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
                         <input type="password"
                                class="form-control {{ 'is-invalid' if 'password' in error_messages else '' }}"
                                placeholder="Password" id="password" name="password" required>
                         {% if 'password' in error_messages %}
                             <div class="invalid-feedback">
-                                <i class="fas fa-exclamation-triangle"></i>
+                                <i class="fa-solid fa-triangle-exclamation"></i>
                                 {{ error_messages['password'] }}
                             </div>
                         {% endif %}
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="mb-3">
                     <div class="input-group">
-                        <div class="input-group-prepend">
-                  <span class="input-group-text">
-                    <i class="fas fa-lock"></i>
-                  </span>
-                        </div>
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
                         <input type="password"
                                class="form-control {{ 'is-invalid' if 'rpassword' in error_messages else '' }}"
                                placeholder="Retype password" id="rpassword" name="rpassword" required>
                         {% if 'rpassword' in error_messages %}
                             <div class="invalid-feedback">
-                                <i class="fas fa-exclamation-triangle"></i>
+                                <i class="fa-solid fa-triangle-exclamation"></i>
                                 {{ error_messages['rpassword'] }}
                             </div>
                         {% endif %}
@@ -156,32 +143,28 @@
 
                 {% if captcha_enable %}
                     <p class="login-box-msg">Please complete the CAPTCHA below</p>
-                    <div class="form-group">
-                    {{ captcha() }}
-                    <div class="input-group">
-                        <div class="input-group-prepend">
-                  <span class="input-group-text">
-                    <i class="fas fa-shield-alt"></i>
-                  </span>
+                    <div class="mb-3">
+                        {{ captcha() }}
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </span>
+                            <input type="text"
+                                   class="form-control {{ 'is-invalid' if 'captcha_result' in error_messages else '' }}"
+                                   placeholder="CAPTCHA" id="captcha" name="captcha" required>
+                            {% if 'captcha_result' in error_messages %}
+                                <div class="invalid-feedback">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    {{ error_messages['captcha_result'] }}
+                                </div>
+                            {% endif %}
                         </div>
-                        <input type="text"
-                               class="form-control {{ 'is-invalid' if 'captcha_result' in error_messages else '' }}"
-                               placeholder="CAPTCHA" id="captcha" name="captcha" required>
-                        {% if 'captcha_result' in error_messages %}
-                            <div class="invalid-feedback">
-                                <i class="fas fa-exclamation-triangle"></i>
-                                {{ error_messages['captcha_result'] }}
-                            </div>
-                        {% endif %}
-                    </div>
                     </div>
                 {% endif %}
 
-                <div class="row">
-                    <div class="d-flex justify-content-between mx-auto mt-3">
-                        <button type="button" class="btn btn-secondary" id="button_back">Back</button>
-                        <button type="submit" class="btn btn-primary btn-block mx-3">Register</button>
-                    </div>
+                <div class="d-flex justify-content-between gap-2 mt-3">
+                    <button type="button" class="btn btn-secondary" id="button_back">Back</button>
+                    <button type="submit" class="btn btn-primary flex-grow-1">Register</button>
                 </div>
             </form>
         </div>
@@ -194,10 +177,10 @@
     <p>Powered by <a href="https://powerdnsadmin.org" target="_blank">PowerDNS-Admin</a></p>
 </div>
 {% assets "js_login" -%}
-    <script type="text/javascript" src="{{ ASSET_URL }}"></script>
+    <script src="{{ ASSET_URL }}"></script>
 {%- endassets %}
 {% assets "js_validation" -%}
-    <script type="text/javascript" src="{{ ASSET_URL }}"></script>
+    <script src="{{ ASSET_URL }}"></script>
 {%- endassets %}
 <script>
     $(function () {

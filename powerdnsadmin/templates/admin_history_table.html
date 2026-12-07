@@ -1,7 +1,7 @@
 {% import 'applied_change_macro.html' as applied_change_macro %}
 
 {% if len_histories >= lim %}
-  <p style="color: rgb(224, 3, 3);">
+  <p class="text-danger">
     <b>Limit of loaded history records has been reached! Only {{lim}} history records are shown.</b>
   </p>
 {% endif %}
@@ -23,10 +23,10 @@
           <td>{{ history.history.msg }}</td>
           <td>{{ history.history.created_by }}</td>
           <td width="6%">
-            <div id="history-info-div-{{ loop.index0 }}" style="display: none;">
+            <div id="history-info-div-{{ loop.index0 }}" class="d-none">
               {{ history.detailed_msg | safe }}
               {% if history.change_set %}
-                <div class="content">
+                <div class="mt-2">
                 <table class="table table-bordered table-striped">
                 <thead><tr>
                     <th>Name</th>
@@ -48,10 +48,8 @@
                 </div>
               {% endif %}
             </div>
-            <button type="button" class="btn btn-primary history-info-button"
-              {% if history.detailed_msg == "" and history.change_set is none %}
-                style="visibility: hidden;"
-              {% endif %} value="{{ loop.index0 }}">
+            <button type="button" class="btn btn-primary history-info-button {% if history.detailed_msg == "" and history.change_set is none %}invisible{% endif %}"
+              value="{{ loop.index0 }}">
               <i class="fa-solid fa-info"></i>
               &nbsp;Info
             </button>
@@ -87,7 +85,7 @@
       var history_id = $(this).val();
       var info = $("#history-info-div-" + history_id).html();
       $('#modal-info-content').html(info);
-      modal.modal('show');
+      window.pdaShowModal(modal);
     });
     $(document.body).on("click", ".button-filter", function (e) {
       e.stopPropagation();

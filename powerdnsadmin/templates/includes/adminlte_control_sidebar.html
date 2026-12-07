@@ -1,62 +1,65 @@
-<aside class="control-sidebar control-sidebar-dark" aria-label="Appearance Customizer">
-    <div class="p-3 control-sidebar-content">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <h5 class="mb-0">Customize UI</h5>
-            <button type="button" id="pda-customizer-reset" class="btn btn-xs btn-outline-light no-prompt" title="Reset appearance settings">
+<div class="offcanvas offcanvas-end" tabindex="-1" id="pda-customizer-offcanvas"
+     aria-labelledby="pda-customizer-label">
+    <div class="offcanvas-header border-bottom py-2">
+        <h5 class="offcanvas-title" id="pda-customizer-label">Customize UI</h5>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <button type="button" id="pda-customizer-reset" class="btn btn-sm btn-outline-secondary no-prompt"
+                    title="Reset appearance settings">
                 Reset
             </button>
+            <button type="button" class="btn-close no-prompt" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
-        <hr class="mb-2 mt-1">
-
+    </div>
+    <div class="offcanvas-body p-3">
         <div class="mb-3">
-            <div class="custom-control custom-switch">
-                <input type="checkbox" class="custom-control-input" id="pda-opt-dark-mode">
-                <label class="custom-control-label" for="pda-opt-dark-mode">Dark Mode</label>
+            <div class="form-check form-switch">
+                <input type="checkbox" class="form-check-input" role="switch" id="pda-opt-dark-mode">
+                <label class="form-check-label" for="pda-opt-dark-mode">Dark Mode</label>
             </div>
         </div>
 
-        <h6 class="text-uppercase text-muted small">Layout Options</h6>
-        <div class="mb-1">
-            <input type="checkbox" class="mr-1" id="pda-opt-header-fixed">
-            <label for="pda-opt-header-fixed" class="font-weight-normal mb-0">Fixed Navbar</label>
+        <h6 class="text-uppercase text-body-secondary small mb-2">Layout Options</h6>
+        <div class="form-check mb-1">
+            <input type="checkbox" class="form-check-input" id="pda-opt-header-fixed">
+            <label for="pda-opt-header-fixed" class="form-check-label">Fixed Navbar</label>
         </div>
-        <div class="mb-1">
-            <input type="checkbox" class="mr-1" id="pda-opt-sidebar-fixed">
-            <label for="pda-opt-sidebar-fixed" class="font-weight-normal mb-0">Fixed Sidebar</label>
+        <div class="form-check mb-1">
+            <input type="checkbox" class="form-check-input" id="pda-opt-sidebar-fixed">
+            <label for="pda-opt-sidebar-fixed" class="form-check-label">Fixed Sidebar</label>
         </div>
-        <div class="mb-1">
-            <input type="checkbox" class="mr-1" id="pda-opt-footer-fixed">
-            <label for="pda-opt-footer-fixed" class="font-weight-normal mb-0">Fixed Footer</label>
+        <div class="form-check mb-1">
+            <input type="checkbox" class="form-check-input" id="pda-opt-footer-fixed">
+            <label for="pda-opt-footer-fixed" class="form-check-label">Fixed Footer</label>
         </div>
-        <div class="mb-1">
-            <input type="checkbox" class="mr-1" id="pda-opt-sidebar-collapse">
-            <label for="pda-opt-sidebar-collapse" class="font-weight-normal mb-0">Collapsed Sidebar</label>
+        <div class="form-check mb-1">
+            <input type="checkbox" class="form-check-input" id="pda-opt-sidebar-collapse">
+            <label for="pda-opt-sidebar-collapse" class="form-check-label">Collapsed Sidebar</label>
         </div>
-        <div class="mb-1">
-            <input type="checkbox" class="mr-1" id="pda-opt-sidebar-no-expand">
-            <label for="pda-opt-sidebar-no-expand" class="font-weight-normal mb-0">Disable Sidebar Hover Expand</label>
+        <div class="form-check mb-1">
+            <input type="checkbox" class="form-check-input" id="pda-opt-sidebar-no-expand">
+            <label for="pda-opt-sidebar-no-expand" class="form-check-label">Disable Sidebar Hover Expand</label>
         </div>
-        <div class="mb-1">
-            <input type="checkbox" class="mr-1" id="pda-opt-nav-indent">
-            <label for="pda-opt-nav-indent" class="font-weight-normal mb-0">Sidebar Child Indent</label>
+        <div class="form-check mb-1">
+            <input type="checkbox" class="form-check-input" id="pda-opt-nav-indent">
+            <label for="pda-opt-nav-indent" class="form-check-label">Sidebar Child Indent</label>
         </div>
-        <div class="mb-1">
-            <input type="checkbox" class="mr-1" id="pda-opt-nav-compact">
-            <label for="pda-opt-nav-compact" class="font-weight-normal mb-0">Compact Sidebar Nav</label>
+        <div class="form-check mb-1">
+            <input type="checkbox" class="form-check-input" id="pda-opt-nav-compact">
+            <label for="pda-opt-nav-compact" class="form-check-label">Compact Sidebar Nav</label>
         </div>
-        <div class="mb-1">
-            <input type="checkbox" class="mr-1" id="pda-opt-nav-flat">
-            <label for="pda-opt-nav-flat" class="font-weight-normal mb-0">Flat Sidebar Style</label>
+        <div class="form-check mb-1">
+            <input type="checkbox" class="form-check-input" id="pda-opt-nav-flat">
+            <label for="pda-opt-nav-flat" class="form-check-label">Flat Sidebar Style</label>
         </div>
-        <div class="mb-3">
-            <input type="checkbox" class="mr-1" id="pda-opt-text-sm">
-            <label for="pda-opt-text-sm" class="font-weight-normal mb-0">Small Body Text</label>
+        <div class="form-check mb-3">
+            <input type="checkbox" class="form-check-input" id="pda-opt-text-sm">
+            <label for="pda-opt-text-sm" class="form-check-label">Compact UI &amp; Small Text</label>
         </div>
 
-        <h6 class="text-uppercase text-muted small">Color Skins</h6>
-        <div class="form-group mb-2">
-            <label for="pda-opt-navbar-skin" class="small mb-1">Navbar Variant</label>
-            <select id="pda-opt-navbar-skin" class="custom-select custom-select-sm">
+        <h6 class="text-uppercase text-body-secondary small mb-2">Color Skins</h6>
+        <div class="mb-2">
+            <label for="pda-opt-navbar-skin" class="form-label small mb-1">Navbar Variant</label>
+            <select id="pda-opt-navbar-skin" class="form-select form-select-sm">
                 <option value="navbar-white navbar-light">Light (Default)</option>
                 <option value="navbar-dark navbar-primary">Primary</option>
                 <option value="navbar-dark navbar-navy">Navy</option>
@@ -68,9 +71,9 @@
                 <option value="navbar-light navbar-warning">Warning</option>
             </select>
         </div>
-        <div class="form-group mb-2">
-            <label for="pda-opt-sidebar-skin" class="small mb-1">Sidebar Variant</label>
-            <select id="pda-opt-sidebar-skin" class="custom-select custom-select-sm">
+        <div class="mb-2">
+            <label for="pda-opt-sidebar-skin" class="form-label small mb-1">Sidebar Variant</label>
+            <select id="pda-opt-sidebar-skin" class="form-select form-select-sm">
                 <option value="sidebar-dark-primary">Dark Primary (Default)</option>
                 <option value="sidebar-dark-navy">Dark Navy</option>
                 <option value="sidebar-dark-indigo">Dark Indigo</option>
@@ -81,9 +84,9 @@
                 <option value="sidebar-light-teal">Light Teal</option>
             </select>
         </div>
-        <div class="form-group mb-0">
-            <label for="pda-opt-accent-skin" class="small mb-1">Accent Color</label>
-            <select id="pda-opt-accent-skin" class="custom-select custom-select-sm">
+        <div class="mb-0">
+            <label for="pda-opt-accent-skin" class="form-label small mb-1">Accent Color</label>
+            <select id="pda-opt-accent-skin" class="form-select form-select-sm">
                 <option value="">Default</option>
                 <option value="accent-primary">Primary</option>
                 <option value="accent-indigo">Indigo</option>
@@ -96,4 +99,4 @@
             </select>
         </div>
     </div>
-</aside>
+</div>

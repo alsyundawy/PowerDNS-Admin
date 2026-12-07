@@ -12,7 +12,7 @@
     $("#delete_zone_name").text(displayName);
     $("#delete_zone_error").text("").addClass("d-none");
     $("#button_delete_zone_confirm").prop("disabled", false);
-    $("#modal_delete_zone").modal("show");
+    window.pdaShowModal("#modal_delete_zone");
   });
 
   $(document).on("click", "#button_delete_zone_confirm", function () {
@@ -42,7 +42,7 @@
       dataType: "json",
     })
       .done(function () {
-        $("#modal_delete_zone").modal("hide");
+        window.pdaHideModal("#modal_delete_zone");
         window.location.reload();
       })
       .fail(function (jqXHR) {

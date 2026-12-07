@@ -2,16 +2,16 @@
 {% block title %}<title>Zone Records - {{ domain.name | pretty_domain_name }} - {{ SITE_NAME }}</title>{% endblock %}
 
 {% block dashboard_stat %}
-    <div class="content-header">
+    <div class="app-content-header">
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">Zone Records - {{ domain.name | pretty_domain_name }}</h1>
+                    <h1 class="m-0 fs-3 text-dark">Zone Records - {{ domain.name | pretty_domain_name }}</h1>
                 </div>
                 <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
+                    <ol class="breadcrumb float-sm-end">
                         <li class="breadcrumb-item"><a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a></li>
-                        <li class="breadcrumb-item active">Zone Records - {{ domain.name | pretty_domain_name }}</li>
+                        <li class="breadcrumb-item active" aria-current="page">Zone Records - {{ domain.name | pretty_domain_name }}</li>
                     </ol>
                 </div>
             </div>
@@ -20,15 +20,16 @@
 {% endblock %}
 
 {% block content %}
-    <section class="content">
+    <section class="app-content">
         <div class="container-fluid">
-            <div class="card" id="unsaved-changes-card" style="display: none; position: sticky; top: 0; z-index: 999;">
-                <div class="card-header" style="background-color: yellow;">
-                    <h3 class="card-title" style="color: red;">
+            <div class="card d-none sticky-top border-warning" id="unsaved-changes-card">
+                <div class="card-header text-bg-warning">
+                    <h3 class="card-title text-danger mb-0">
                         Warning: Unsaved Changes
                     </h3>
                 </div>
-                <div class="card-body" style="font-size: 1rem; color: black; background-color: yellow;">
+                <div class="card-body text-bg-warning">
+                    &nbsp;
                 </div>
             </div>
             <div class="row">
@@ -39,7 +40,7 @@
                             <div class="card-tools">
                                 {% if current_user.role.name in ['Administrator', 'Operator'] %}
                                     <button type="button" title="Zone Settings"
-                                            class="btn btn-primary btn-danger mt-2 mb-2"
+                                            class="btn btn-danger mt-2 mb-2"
                                             onclick="window.location.href='{{ url_for('domain.setting', domain_name=domain.name) }}'">
                                         <i class="fa-solid fa-toolbox"></i>
                                         &nbsp;Zone Settings
@@ -47,19 +48,19 @@
                                 {% endif %}
                                 {% if current_user.role.name in ['Administrator', 'Operator'] or allow_user_view_history %}
                                     <button type="button" title="Zone Changelog"
-                                            class="btn btn-primary ml-2 mt-2 mb-2 button_changelog" id="{{ domain.name }}">
+                                            class="btn btn-primary ms-2 mt-2 mb-2 button_changelog" id="{{ domain.name }}">
                                         <i class="fa-solid fa-history" aria-hidden="true"></i>
                                         &nbsp;Changelog
                                     </button>
                                 {% endif %}
                                 {% if domain.type != 'Slave' %}
                                     <button type="button" title="Add Record"
-                                            class="btn btn-primary ml-2 mt-2 mb-2 button_add_record" id="{{ domain.name }}">
+                                            class="btn btn-primary ms-2 mt-2 mb-2 button_add_record" id="{{ domain.name }}">
                                         <i class="fa-solid fa-plus"></i>
                                         &nbsp;Add Record
                                     </button>
                                     <button type="button" title="Save Changes"
-                                            class="btn btn-primary ml-2 mt-2 mb-2 button_apply_changes"
+                                            class="btn btn-primary ms-2 mt-2 mb-2 button_apply_changes"
                                             id="{{ domain.name }}"
                                             value="{{ domain.serial }}">
                                         <i class="fa-solid fa-save"></i>
@@ -67,17 +68,19 @@
                                     </button>
                                 {% else %}
                                     <button type="button" title="Update from Primary"
-                                            class="btn btn-primary ml-2 mt-2 mb-2 button_update_from_primary"
+                                            class="btn btn-primary ms-2 mt-2 mb-2 button_update_from_primary"
                                             id="{{ domain.name }}">
                                         <i class="fa-solid fa-sync"></i>
                                         &nbsp;Update from Primary
                                     </button>
                                 {% endif %}
-                                <button type="button" class="btn btn-tool ml-1" data-card-widget="collapse" title="Collapse" aria-label="Collapse">
-                                    <i class="fa-solid fa-minus"></i>
+                                <button type="button" class="btn btn-tool ms-1" data-lte-toggle="card-collapse" title="Collapse" aria-label="Collapse">
+                                    <i data-lte-icon="collapse" class="fa-solid fa-minus"></i>
+                                    <i data-lte-icon="expand" class="fa-solid fa-plus"></i>
                                 </button>
-                                <button type="button" class="btn btn-tool" data-card-widget="maximize" title="Maximize" aria-label="Maximize">
-                                    <i class="fa-solid fa-expand"></i>
+                                <button type="button" class="btn btn-tool" data-lte-toggle="card-maximize" title="Maximize" aria-label="Maximize">
+                                    <i data-lte-icon="maximize" class="fa-solid fa-expand"></i>
+                                    <i data-lte-icon="minimize" class="fa-solid fa-compress"></i>
                                 </button>
                             </div>
                         </div>
@@ -247,16 +250,16 @@
             var nRow = $(this).parents('tr')[0];
             var info = "Are you sure you want to delete " + record + "?";
             modal.find('.modal-body p').text(info);
-            modal.modal('show');
+            window.pdaShowModal(modal);
 
-            $("#button_delete_confirm").unbind().one('click', function (e) {
+            $("#button_delete_confirm").off('click').one('click', function () {
                 table.row(nRow).remove().draw();
                 detectUnsavedChanges(table);
-                modal.modal('hide');
+                window.pdaHideModal(modal);
             });
 
-            $("#button_delete_cancel").unbind().one('click', function (e) {
-                modal.modal('hide');
+            $("#button_delete_cancel").off('click').one('click', function () {
+                window.pdaHideModal(modal);
             });
         });
         // handle edit button and record click
@@ -306,12 +309,12 @@
             modal.find('.modal-body p').text(info);
 
             // following unbind("click") is to avoid multiple times execution
-            modal.find('#button_apply_confirm').unbind("click").click(function () {
+            modal.find('#button_apply_confirm').off("click").on("click", function () {
                 var data = {'serial': serial, 'record': getTableData(table), '_csrf_token': '{{ csrf_token() }}'};
                 applyRecordChanges(data, domain);
-                modal.modal('hide');
+                window.pdaHideModal(modal);
             })
-            modal.modal('show');
+            window.pdaShowModal(modal);
 
         });
 
@@ -489,9 +492,9 @@
                         caa_value = modal.find('#caa_value').val();
                         data = caa_flag + " " + caa_tag + " " + '"' + caa_value + '"';
                         record_data.val(data);
-                        modal.modal('hide');
+                        window.pdaHideModal(modal);
                     })
-                    modal.modal('show');
+                    window.pdaShowModal(modal);
                 } else if (record_type == "MX") {
                     var modal = $("#modal_custom_record");
                     if (record_data.val() == "") {
@@ -517,9 +520,9 @@
                             data = data + '.'
                         }
                         record_data.val(data);
-                        modal.modal('hide');
+                        window.pdaHideModal(modal);
                     })
-                    modal.modal('show');
+                    window.pdaShowModal(modal);
                 } else if (record_type == "SRV") {
                     var modal = $("#modal_custom_record");
                     if (record_data.val() == "") {
@@ -555,9 +558,9 @@
                             data = data + '.'
                         }
                         record_data.val(data);
-                        modal.modal('hide');
+                        window.pdaHideModal(modal);
                     })
-                    modal.modal('show');
+                    window.pdaShowModal(modal);
                 } else if (record_type == "SOA") {
                     var modal = $("#modal_custom_record");
                     if (record_data.val() == "") {
@@ -606,9 +609,9 @@
 
                         data = soa_primaryns + " " + soa_adminemail + " " + soa_serial + " " + soa_zonerefresh + " " + soa_failedzonerefresh + " " + soa_zoneexpiry + " " + soa_minimumttl;
                         record_data.val(data);
-                        modal.modal('hide');
+                        window.pdaHideModal(modal);
                     })
-                    modal.modal('show');
+                    window.pdaShowModal(modal);
                 } else if (record_type == "TLSA") {
                     var modal = $("#modal_custom_record");
                     if (record_data.val() == "") {
@@ -642,9 +645,9 @@
 
                         data = tlsa_certificate_usage + " " + tlsa_selector + " " + tlsa_matching + " " + tlsa_hash;
                         record_data.val(data);
-                        modal.modal('hide');
+                        window.pdaHideModal(modal);
                     })
-                    modal.modal('show');
+                    window.pdaShowModal(modal);
                 } else if (record_type == "TXT") {
                     var txt_data = record_data.val().replace(/"/g, '&quot;');
                     var modal = $("#modal_custom_record");
@@ -658,9 +661,9 @@
                             data = '"' + data + '"';
                         }
                         record_data.val(data);
-                        modal.modal('hide');
+                        window.pdaHideModal(modal);
                     });
-                    modal.modal('show');
+                    window.pdaShowModal(modal);
                 } else if (record_type == "LUA") {
                     var lua_type = record_data.val().split(" ")[0];
                     var lua_data = record_data.val().substr(record_data.val().indexOf(" ") + 1).replace(/"/g, '&quot;');
@@ -679,9 +682,9 @@
                         }
                         data = type + ' ' + data;
                         record_data.val(data);
-                        modal.modal('hide');
+                        window.pdaHideModal(modal);
                     });
-                    modal.modal('show');
+                    window.pdaShowModal(modal);
                 } else if (record_type == "APL") {
                     var modal = $("#modal_custom_record");
                     var form = '<label for="apl_record">Address Prefix List</label>' +
@@ -691,9 +694,9 @@
                     modal.find('#apl_record').val(record_data.val());
                     modal.find('#button_save').off('click').on('click', function () {
                         record_data.val(modal.find('#apl_record').val().trim());
-                        modal.modal('hide');
+                        window.pdaHideModal(modal);
                     });
-                    modal.modal('show');
+                    window.pdaShowModal(modal);
                 } else if (record_type == "HTTPS" || record_type == "SVCB") {
                     var raw = record_data.val().trim();
                     var partsMatch = raw.match(/^(\S+)(?:\s+(\S+))?(?:\s+([\s\S]*))?$/);
@@ -701,16 +704,16 @@
                     var svcTarget = partsMatch && partsMatch[2] ? partsMatch[2] : '';
                     var svcParams = partsMatch && partsMatch[3] ? partsMatch[3] : '';
                     var modal = $("#modal_custom_record");
-                    var form = '<div class="form-group">' +
-                        '<label for="svcb_priority">SvcPriority</label>' +
+                    var form = '<div class="mb-3">' +
+                        '<label for="svcb_priority" class="form-label">SvcPriority</label>' +
                         '<input type="text" class="form-control" id="svcb_priority" placeholder="eg. 1">' +
                         '</div>' +
-                        '<div class="form-group">' +
-                        '<label for="svcb_target">TargetName</label>' +
+                        '<div class="mb-3">' +
+                        '<label for="svcb_target" class="form-label">TargetName</label>' +
                         '<input type="text" class="form-control" id="svcb_target" placeholder="eg. svc.example.com.">' +
                         '</div>' +
-                        '<div class="form-group mb-0">' +
-                        '<label for="svcb_params">SvcParams</label>' +
+                        '<div class="mb-0">' +
+                        '<label for="svcb_params" class="form-label">SvcParams</label>' +
                         '<textarea class="form-control" rows="3" id="svcb_params" placeholder="eg. alpn=h2,h3 port=8443"></textarea>' +
                         '</div>';
                     modal.find('.modal-body p').html(form);
@@ -732,9 +735,9 @@
                             formatted += ' ' + params;
                         }
                         record_data.val(formatted.trim());
-                        modal.modal('hide');
+                        window.pdaHideModal(modal);
                     });
-                    modal.modal('show');
+                    window.pdaShowModal(modal);
                 }
             });
         {% endif %}
@@ -743,21 +746,19 @@
 {% endblock %}
 
 {% block modals %}
-    <div class="modal fade" id="modal_delete">
+    <div class="modal fade" id="modal_delete" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p></p>
+                    <p>&nbsp;</p>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary pull-left" id="button_delete_cancel"
-                            data-dismiss="modal">
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-secondary" id="button_delete_cancel"
+                            data-bs-dismiss="modal">
                         <i class="fa-solid fa-window-close"></i>&nbsp;Close
                     </button>
                     <button type="button" class="btn btn-danger" id="button_delete_confirm">
@@ -768,20 +769,18 @@
         </div>
     </div>
 
-    <div class="modal fade" id="modal_apply_changes">
+    <div class="modal fade" id="modal_apply_changes" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p></p>
+                    <p>&nbsp;</p>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         <i class="fa-solid fa-window-close"></i>&nbsp;Close
                     </button>
                     <button type="button" class="btn btn-success" id="button_apply_confirm">
@@ -792,20 +791,18 @@
         </div>
     </div>
 
-    <div class="modal fade" id="modal_custom_record">
+    <div class="modal fade" id="modal_custom_record" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">Custom Record</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p></p>
+                    <p>&nbsp;</p>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         <i class="fa-solid fa-window-close"></i>&nbsp;Close
                     </button>
                     <button type="button" class="btn btn-success" id="button_save">

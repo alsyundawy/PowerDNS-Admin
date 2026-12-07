@@ -1,6 +1,6 @@
 <ul class="navbar-nav">
     <li class="nav-item">
-        <button type="button" class="btn btn-link nav-link no-prompt" data-widget="pushmenu" data-enable-remember="true"
+        <button type="button" class="nav-link btn btn-link no-prompt" data-lte-toggle="sidebar"
                 aria-label="Toggle menu" title="Toggle Navigation Menu">
             <i class="fa-solid fa-bars"></i>
         </button>
@@ -16,55 +16,54 @@
     {% endif %}
     {% endif %}
 </ul>
-<ul class="navbar-nav ml-auto align-items-center">
+<ul class="navbar-nav ms-auto align-items-center">
     {% if SETTING.get('maintenance') %}
     <li class="nav-item">
-        <span id="pda-maintenance-badge" class="badge badge-warning mr-2" title="Maintenance mode is enabled">
+        <span id="pda-maintenance-badge" class="badge text-bg-warning me-2" title="Maintenance mode is enabled">
             <i class="fa-solid fa-wrench"></i> Maintenance
         </span>
     </li>
     {% endif %}
     {% if current_user.is_authenticated and current_user.role %}
-    <li class="nav-item">
-        <button type="button" class="btn btn-link nav-link no-prompt" data-widget="navbar-search"
-                aria-label="Open quick search" title="Quick Search">
+    <li class="nav-item d-none d-md-flex align-items-center">
+        <form class="navbar-search me-2" method="get"
+              action="{{ url_for('admin.global_search') if current_user.role.name in ['Administrator', 'Operator'] else url_for('dashboard.dashboard') }}">
+            <div class="navbar-search-field">
+                <button class="navbar-search-submit" type="submit" aria-label="Submit search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+                <input class="form-control" type="search" name="q"
+                       placeholder="{{ 'Search zones, records, comments...' if current_user.role.name in ['Administrator', 'Operator'] else 'Search zones...' }}"
+                       aria-label="Search">
+            </div>
+        </form>
+    </li>
+    {% if current_user.role.name in ['Administrator', 'Operator'] %}
+    <li class="nav-item d-md-none">
+        <a href="{{ url_for('admin.global_search') }}" class="nav-link" aria-label="Global Search" title="Global Search">
             <i class="fa-solid fa-magnifying-glass"></i>
-        </button>
-        <div class="navbar-search-block">
-            <form class="form-inline" method="get"
-                  action="{{ url_for('admin.global_search') if current_user.role.name in ['Administrator', 'Operator'] else url_for('dashboard.dashboard') }}">
-                <div class="input-group input-group-sm">
-                    <input class="form-control form-control-navbar" type="search" name="q"
-                           placeholder="{{ 'Search zones, records, comments...' if current_user.role.name in ['Administrator', 'Operator'] else 'Search zones...' }}"
-                           aria-label="Search">
-                    <div class="input-group-append">
-                        <button class="btn btn-navbar" type="submit" aria-label="Submit search">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                        </button>
-                        <button class="btn btn-navbar no-prompt" type="button" data-widget="navbar-search" aria-label="Close search">
-                            <i class="fa-solid fa-times"></i>
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
+        </a>
     </li>
     {% endif %}
+    {% endif %}
     <li class="nav-item">
-        <button type="button" id="pda-dark-mode-toggle" class="btn btn-link nav-link no-prompt"
+        <button type="button" id="pda-dark-mode-toggle" class="nav-link btn btn-link no-prompt"
                 aria-label="Toggle Dark Mode" aria-pressed="false" title="Toggle Dark Mode">
             <i class="fa-solid fa-moon"></i>
         </button>
     </li>
     <li class="nav-item">
-        <button type="button" class="btn btn-link nav-link no-prompt" data-widget="fullscreen"
+        <button type="button" class="nav-link btn btn-link no-prompt" data-lte-toggle="fullscreen"
                 aria-label="Toggle fullscreen" title="Fullscreen">
-            <i class="fa-solid fa-expand-arrows-alt"></i>
+            <i data-lte-icon="maximize" class="fa-solid fa-expand"></i>
+            <i data-lte-icon="minimize" class="fa-solid fa-compress d-none"></i>
         </button>
     </li>
     <li class="nav-item">
-        <button type="button" class="btn btn-link nav-link no-prompt" data-widget="control-sidebar" data-slide="true"
-                aria-label="Customize interface" title="Appearance &amp; Layout">
+        <button type="button" class="nav-link btn btn-link no-prompt"
+                data-bs-toggle="offcanvas" data-bs-target="#pda-customizer-offcanvas"
+                aria-controls="pda-customizer-offcanvas" aria-label="Customize interface"
+                title="Appearance &amp; Layout">
             <i class="fa-solid fa-sliders"></i>
         </button>
     </li>

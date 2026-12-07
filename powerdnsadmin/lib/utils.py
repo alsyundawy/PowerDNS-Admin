@@ -156,7 +156,9 @@ def display_master_name(data):
     """
     input data: "[u'127.0.0.1', u'8.8.8.8']"
     """
-    matches = re.findall(r"\'(.+?)\'", data)
+    if not data:
+        return ""
+    matches = re.findall(r"\'(.+?)\'", str(data))
     return ", ".join(matches)
 
 

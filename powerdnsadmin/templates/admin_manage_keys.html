@@ -3,16 +3,16 @@
 {% block title %}<title>API Keys - {{ SITE_NAME }}</title>{% endblock %}
 
 {% block dashboard_stat %}
-    <div class="content-header">
+    <div class="app-content-header">
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">API Keys</h1>
+                    <h1 class="m-0 fs-3 text-dark">API Keys</h1>
                 </div>
                 <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
+                    <ol class="breadcrumb float-sm-end">
                         <li class="breadcrumb-item"><a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a></li>
-                        <li class="breadcrumb-item active">API Keys</li>
+                        <li class="breadcrumb-item active" aria-current="page">API Keys</li>
                     </ol>
                 </div>
             </div>
@@ -21,14 +21,14 @@
 {% endblock %}
 
 {% block content %}
-    <section class="content">
+    <section class="app-content">
         <div class="container-fluid">
             <div class="card card-outline card-primary shadow">
                 <div class="card-header with-border">
                     <h3 class="card-title">API Keys</h3>
                     <div class="card-tools">
                         <a href="{{ url_for('admin.edit_key') }}"
-                           class="btn btn-primary float-right button_add_key"
+                           class="btn btn-primary float-end button_add_key"
                            title="Create Key">
                             <i class="fa-solid fa-plus"></i>&nbsp;Create Key
                         </a>
@@ -62,7 +62,7 @@
                                     {% if can_manage_admin_keys or key.role.name != 'Administrator' %}
                                         <div class="dropdown">
                                             <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu-{{ key.id }}"
-                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    data-bs-toggle="dropdown" aria-expanded="false">
                                                 <i class="fa-solid fa-bars"></i>
                                             </button>
                                             <div class="dropdown-menu" aria-labelledby="dropdownMenu-{{ key.id }}">
@@ -119,35 +119,33 @@
             var key_id = $(this).prop('id');
             var info = "Are you sure you want to delete key #" + key_id + "?";
             modal.find('.modal-body p').text(info);
-            modal.find('#button_delete_confirm').click(function () {
+            modal.find('#button_delete_confirm').off('click').on('click', function () {
                 var postdata = {
                     'action': 'delete_key',
                     'data': key_id,
                     '_csrf_token': '{{ csrf_token() }}'
                 }
                 applyChanges(postdata, $SCRIPT_ROOT + '/admin/manage-keys', false, true);
-                modal.modal('hide');
+                window.pdaHideModal(modal);
             })
-            modal.modal('show');
+            window.pdaShowModal(modal);
         });
     </script>
 {% endblock %}
 
 {% block modals %}
-    <div class="modal fade modal-warning" id="modal_delete">
+    <div class="modal fade modal-warning" id="modal_delete" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p></p>
+                    <p>&nbsp;</p>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         Close
                     </button>
                     <button type="button" class="btn btn-danger" id="button_delete_confirm">

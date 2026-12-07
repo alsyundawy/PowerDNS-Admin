@@ -3,16 +3,16 @@
 {% block title %}<title>Edit Profile - {{ SITE_NAME }}</title>{% endblock %}
 
 {% block dashboard_stat %}
-    <div class="content-header">
+    <div class="app-content-header">
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0 text-dark">Edit Profile</h1>
+                    <h1 class="m-0 fs-3 text-dark">Edit Profile</h1>
                 </div>
                 <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
+                    <ol class="breadcrumb float-sm-end">
                         <li class="breadcrumb-item"><a href="{{ url_for('dashboard.dashboard') }}">Dashboard</a></li>
-                        <li class="breadcrumb-item active">Edit Profile</li>
+                        <li class="breadcrumb-item active" aria-current="page">Edit Profile</li>
                     </ol>
                 </div>
             </div>
@@ -21,7 +21,7 @@
 {% endblock %}
 
 {% block content %}
-    <section class="content">
+    <section class="app-content">
         <div class="container-fluid">
             <div class="row">
                 <div class="col-12 col-sm-6">
@@ -34,20 +34,20 @@
                             <div class="nav-tabs-custom mb-2">
                                 <ul class="nav nav-tabs" role="tablist">
                                     <li class="nav-item">
-                                        <a class="nav-link {{ 'active' if not error_messages else '' }}" href="#tabs-personal" data-toggle="tab">
+                                        <a class="nav-link {{ 'active' if not error_messages else '' }}" href="#tabs-personal" data-bs-toggle="tab" role="tab">
                                             Personal Info
                                         </a>
                                     </li>
                                     {% if session.get('authentication_type') == 'LOCAL' %}
                                         <li class="nav-item">
-                                            <a class="nav-link {{ 'active' if 'password' in (error_messages|default({})) else '' }}" href="#tabs-password" data-toggle="tab">
+                                            <a class="nav-link {{ 'active' if 'password' in (error_messages|default({})) else '' }}" href="#tabs-password" data-bs-toggle="tab" role="tab">
                                                 Change Password
                                             </a>
                                         </li>
                                     {% endif %}
                                     {% if session.get('authentication_type') in ['LOCAL', 'LDAP'] %}
                                         <li class="nav-item">
-                                            <a class="nav-link" href="#tabs-authentication" data-toggle="tab">
+                                            <a class="nav-link" href="#tabs-authentication" data-bs-toggle="tab" role="tab">
                                                 Authentication
                                             </a>
                                         </li>
@@ -129,11 +129,12 @@
                                     <!-- /.tab-pane -->
                                 {% endif %}
 
-                                <div class="tab-pane fade" id="tabs-authentication">
-                                    <div class="form-group">
-                                        <input type="checkbox" id="otp_toggle" class="otp_toggle"
+                                <div class="tab-pane fade" id="tabs-authentication" role="tabpanel">
+                                    <div class="form-check form-switch mb-2">
+                                        <input type="checkbox" id="otp_toggle" class="form-check-input otp_toggle"
+                                               role="switch"
                                                {% if current_user.otp_secret %}checked{% endif %}>
-                                        <label for="otp_toggle">Enable Two Factor Authentication</label>
+                                        <label class="form-check-label" for="otp_toggle">Enable Two Factor Authentication</label>
                                     </div>
                                     <p id="otp_enrollment_help"
                                        class="text-muted mt-2 {% if current_user.otp_secret or current_user.otp_secret_pending_confirmation() %}d-none{% endif %}">
@@ -153,13 +154,11 @@
                                             <div class="input-group mb-2" style="max-width: 420px;">
                                                 <input type="text" class="form-control" id="otp_secret"
                                                        value="{{ current_user.otp_pending_secret or '' }}" readonly>
-                                                <div class="input-group-append">
-                                                    <button type="button" class="btn btn-outline-secondary"
-                                                            onclick="copy_otp_secret_to_clipboard()"
-                                                            aria-label="Copy OTP secret">
-                                                        <i class="fa-solid fa-clipboard"></i>
-                                                    </button>
-                                                </div>
+                                                <button type="button" class="btn btn-outline-secondary"
+                                                        onclick="copy_otp_secret_to_clipboard()"
+                                                        aria-label="Copy OTP secret">
+                                                    <i class="fa-solid fa-clipboard"></i>
+                                                </button>
                                             </div>
                                             <span style="color: red; visibility: collapse;" id="copy_tooltip">Copied.</span>
                                         </div>
@@ -239,22 +238,21 @@
         // (e.g. when the OTP toggle handler reloads the page).
         var savedTab = localStorage.getItem('profile_active_tab');
         if (savedTab) {
-            $('.nav-tabs a[href="' + savedTab + '"]').tab('show');
+            var tabTriggerEl = document.querySelector('.nav-tabs a[href="' + savedTab + '"]');
+            if (tabTriggerEl && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
+                bootstrap.Tab.getOrCreateInstance(tabTriggerEl).show();
+            } else if (tabTriggerEl) {
+                $(tabTriggerEl).tab('show');
+            }
             localStorage.removeItem('profile_active_tab');
         }
-
-        // initialize pretty checkboxes
-        $('.otp_toggle').iCheck({
-            checkboxClass: 'icheckbox_square-blue',
-            increaseArea: '20%'
-        });
 
         var otpQrcodeUrl = {{ url_for('user.qrcode')|tojson|safe }};
         var otpUpdatingToggle = false;
 
         function setOtpToggleChecked(checked) {
             otpUpdatingToggle = true;
-            $('.otp_toggle').iCheck(checked ? 'check' : 'uncheck');
+            $('.otp_toggle').prop('checked', Boolean(checked));
             otpUpdatingToggle = false;
         }
 
@@ -323,7 +321,7 @@
         }
 
         // handle checkbox toggling
-        $('.otp_toggle').on('ifToggled', function () {
+        $('.otp_toggle').on('change', function () {
             if (otpUpdatingToggle) {
                 return;
             }
