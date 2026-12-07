@@ -7,7 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## 🚀 [0.4.5-alsyundawy] — 2026-12-07
 
-> Production CI/CD recovery (Docker Build, MegaLinter v9, Super-Linter v9, Jekyll GitHub Pages, Lock Threads), complete Flake8/Ruff/Hadolint/Markdownlint zero-error compliance, strict platform runtime anchoring (Python max 3.10, Node.js 22 LTS, Debian 11 / Ubuntu 22.04), and full CodeQL Python & JS security remediation (0 open alerts).
+> Production CI/CD recovery (Docker Build, MegaLinter v10, Super-Linter v9, Jekyll GitHub Pages, Lock Threads, latest GitHub Actions), complete Flake8/Ruff/Hadolint/Markdownlint zero-error compliance, strict platform runtime anchoring (Python max 3.10, Node.js 22 LTS, Debian 11 / Ubuntu 22.04), and full CodeQL Python & JS security remediation (0 open alerts).
 
 ### 🔒 Security Hardening & CodeQL Remediations
 
@@ -30,6 +30,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Downgraded/pinned `dnspython==2.8.0`, `pillow==12.3.0`, and `pytimeparse==1.1.8` in `requirements.txt` because newer releases require Python `>=3.11`, restoring `alpine:3.17` (Python 3.10) Docker image builds.
   - Reverted Alpine base images from `3.22` back to `3.17` (Python 3.10) in `docker/Dockerfile`, added a `FROM --platform=$BUILDPLATFORM node:22-alpine AS assets` build stage (`Node.js 22 LTS` required by `admin-lte@4.10.x`, preventing QEMU `arm64` `SIGILL`), cleaned Alpine's distutils `packaging*` metadata before `pip install -r requirements.txt` so `pip` 26+ installs `packaging==26.1` cleanly, and pinned Node.js 22 LTS (`setup_22.x`) in `docker-test/Dockerfile`.
   - Fixed Hadolint `DL3009`, `DL3015`, `DL3020`, `DL3025`, and `DL3059` warnings across `docker-test/Dockerfile` and `docker-test/Dockerfile.pdns`.
+- **GitHub Actions Major Ecosystem & MegaLinter v10 Upgrades** (`.github/workflows/*.yml`, `.mega-linter.yml`)
+  - Standardized and upgraded workflow actions to latest releases: `actions/checkout@v7`, `oxsecurity/megalinter@v10`, `peter-evans/create-pull-request@v8`, `docker/setup-qemu-action@v4`, `docker/setup-buildx-action@v4`, `docker/login-action@v4`, `docker/build-push-action@v7`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, and `actions/stale@v11`.
+  - Removed deprecated/removed v10 linters (`REPOSITORY_GITLEAKS`, `SQL_TSQLLINT`) from `.mega-linter.yml` `DISABLE_LINTERS` for clean MegaLinter v10 execution.
 - **Super-Linter v9, Lock Threads & Jekyll Pages Fixes** (`.github/workflows/super-linter.yml`, `.github/workflows/lock.yml`, `_config.yml`)
   - Added `LINTER_RULES_PATH: /` to `super-linter.yml` and removed conflicting `VALIDATE_YAML_PRETTIER: false`, enabling root `.markdownlint.json`, `.yamllint.yml`, `pyproject.toml`, and `setup.cfg` discovery.
   - Upgraded `dessant/lock-threads` from `@v5` to `@v6` in `.github/workflows/lock.yml` to support stateless GitHub tokens exceeding 100 characters.

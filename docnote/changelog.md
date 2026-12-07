@@ -6,7 +6,7 @@ Dokumen ini memuat catatan teknis perbaikan, peningkatan keamanan, perubahan UI/
 
 ## 🚀 Version 0.4.5-alsyundawy (2026-12-07)
 
-> Pemulihan total pipeline CI/CD GitHub Actions (Docker Build, MegaLinter v9, Super-Linter v9, Jekyll GitHub Pages, Lock Threads), kepatuhan nol-error Flake8/Ruff/Hadolint/Markdownlint di seluruh codebase, penguncian batas runtime ketat (Python max 3.10, Node.js 22 LTS, Debian 11 Bullseye & Ubuntu 22.04 Jammy), serta remediasi tuntas seluruh alert keamanan CodeQL Python & JS (0 open alerts).
+> Pemulihan total pipeline CI/CD GitHub Actions (Docker Build, MegaLinter v10, Super-Linter v9, Jekyll GitHub Pages, Lock Threads, pembaruan seluruh Action ke rilis terbaru), kepatuhan nol-error Flake8/Ruff/Hadolint/Markdownlint di seluruh codebase, penguncian batas runtime ketat (Python max 3.10, Node.js 22 LTS, Debian 11 Bullseye & Ubuntu 22.04 Jammy), serta remediasi tuntas seluruh alert keamanan CodeQL Python & JS (0 open alerts).
 
 ### 🔒 Pengerasan Keamanan & Remediasi CodeQL Scanning
 
@@ -28,13 +28,16 @@ Dokumen ini memuat catatan teknis perbaikan, peningkatan keamanan, perubahan UI/
 1. **Pemulihan Docker Image Build & Kompatibilitas Python max 3.10** (`requirements.txt`, `docker/Dockerfile`, `docker-test/Dockerfile`, `docker-test/Dockerfile.pdns`)
    - Menurunkan pin `dnspython==2.8.0`, `pillow==12.3.0`, dan `pytimeparse==1.1.8` di `requirements.txt` karena versi terbaru mensyaratkan Python `>=3.11`, memulihkan build Docker berbasis `alpine:3.17` (Python 3.10).
    - Mengembalikan base image Alpine dari `3.22` ke `3.17` (Python 3.10) di `docker/Dockerfile`, menambahkan stage `FROM --platform=$BUILDPLATFORM node:22-alpine AS assets` untuk build aset Node.js 22 LTS (sesuai syarat `admin-lte@4.10.x` serta menghindari crash `SIGILL` QEMU `arm64`), membersihkan metadata distutils `packaging*` bawaan Alpine sebelum `pip install -r requirements.txt` agar `pip` 26+ memasang `packaging==26.1` dengan bersih, mengunci Node.js 22 LTS (`setup_22.x`) di `docker-test/Dockerfile`, serta menuntaskan seluruh peringatan Hadolint (`DL3009`, `DL3015`, `DL3020`, `DL3025`, `DL3042`, `DL3059`) di `docker-test/Dockerfile.pdns`.
-2. **Penyelarasan Super-Linter v9, Lock Threads & Jekyll GitHub Pages** (`.github/workflows/super-linter.yml`, `.github/workflows/lock.yml`, `_config.yml`)
+2. **Pembaruan Seluruh Versi GitHub Actions & Migrasi MegaLinter v10** (`.github/workflows/*.yml`, `.mega-linter.yml`)
+   - Memperbarui dan menyeragamkan seluruh Action CI/CD ke rilis major terbaru: `actions/checkout@v7`, `oxsecurity/megalinter@v10`, `peter-evans/create-pull-request@v8`, `docker/setup-qemu-action@v4`, `docker/setup-buildx-action@v4`, `docker/login-action@v4`, `docker/build-push-action@v7`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, dan `actions/stale@v11`.
+   - Menghapus linter yang dihapus pada MegaLinter v10 (`REPOSITORY_GITLEAKS`, `SQL_TSQLLINT`) dari `DISABLE_LINTERS` di `.mega-linter.yml`.
+3. **Penyelarasan Super-Linter v9, Lock Threads & Jekyll GitHub Pages** (`.github/workflows/super-linter.yml`, `.github/workflows/lock.yml`, `_config.yml`)
    - Menambahkan `LINTER_RULES_PATH: /` pada `super-linter.yml` agar `.markdownlint.json`, `.yamllint.yml`, `pyproject.toml`, dan `setup.cfg` terbaca di root repositori, serta menghapus konflik `VALIDATE_YAML_PRETTIER: false`.
    - Memperbarui `dessant/lock-threads@v5` ke `@v6` pada `.github/workflows/lock.yml` guna mendukung format `GITHUB_TOKEN` stateless (>100 karakter).
    - Menambahkan pengecualian `_config.yml` untuk build Jekyll dan meng-escape tag Jinja2/Liquid literal menjadi `&#123;% if ... %&#125;` pada dokumentasi.
-3. **Kepatuhan Skema Hadolint & v8r** (`.hadolint.yaml`)
+4. **Kepatuhan Skema Hadolint & v8r** (`.hadolint.yaml`)
    - Membersihkan kode ShellCheck tidak valid (`SC1090`, `SC1091`) dan mendaftarkan aturan abaikan `DLxxxx` resmi untuk Hadolint dan v8r.
-4. **Eliminasi Error Markdownlint & Pembaruan Dokumentasi Dwibahasa** (`README.md`, `SECURITY.md`, `docs/*.md`, `docs/wiki/**/*.md`)
+5. **Eliminasi Error Markdownlint & Pembaruan Dokumentasi Dwibahasa** (`README.md`, `SECURITY.md`, `docs/*.md`, `docs/wiki/**/*.md`)
    - Menuntaskan seluruh 176 pelanggaran `markdownlint-cli2` di 23 berkas Markdown serta menyelaraskan `README.md`, panduan Wiki, `Environment-variables.md`, `General.md`, dan `running_tests.md` terhadap versi `0.4.5-alsyundawy`, Python max 3.10, Node.js 22 LTS, dan Debian 11 / Ubuntu 22.04.
 
 ### 🧹 Kualitas Kode, Analisis Statis & Linter

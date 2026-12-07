@@ -1,6 +1,6 @@
 ---
 # MegaLinter Configuration for PowerDNS-Admin
-# Documentation: https://megalinter.io/9.6.0/configuration/
+# Documentation: https://megalinter.io/latest/configuration/
 
 FLAVOR_SUGGESTIONS: false
 SECURITY_SUGGESTIONS: false
@@ -50,7 +50,6 @@ DISABLE_LINTERS:
   - REPOSITORY_DEVSKIM
   - REPOSITORY_DUSTILOCK
   - REPOSITORY_GIT_DIFF
-  - REPOSITORY_GITLEAKS
   - REPOSITORY_GRYPE
   - REPOSITORY_KINGFISHER
   - REPOSITORY_OSV_SCANNER
@@ -61,4 +60,3 @@ DISABLE_LINTERS:
   - REPOSITORY_TRUFFLEHOG
   - SPELL_CSPELL
   - SPELL_LYCHEE
-  - SQL_TSQLLINT

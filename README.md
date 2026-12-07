@@ -125,7 +125,7 @@ PowerDNS-Admin supports configuration via environment variables or custom config
 
 ### 🚀 [0.4.5-alsyundawy] — 2026-12-07
 
-> Security hardening closing all CodeQL Python & JS scanning findings, Python max 3.10 & Node.js 22 LTS dependency alignment, Docker & CI/CD pipeline recovery (MegaLinter v9, Super-Linter v9, Jekyll Pages, Lock Threads), zero-error Flake8/Ruff/Markdownlint/Hadolint compliance, and full documentation synchronization.
+> Security hardening closing all CodeQL Python & JS scanning findings, Python max 3.10 & Node.js 22 LTS dependency alignment, Docker & CI/CD pipeline recovery (MegaLinter v10, Super-Linter v9, Jekyll Pages, Lock Threads, latest GitHub Actions), zero-error Flake8/Ruff/Markdownlint/Hadolint compliance, and full documentation synchronization.
 
 #### 🔒 Security & CodeQL Remediations
 
@@ -136,7 +136,7 @@ PowerDNS-Admin supports configuration via environment variables or custom config
 #### 🛠️ Runtime, Build & CI/CD Recovery
 
 - **Python max 3.10 & Node.js 22 LTS Compatibility** — Pinned `dnspython==2.8.0`, `pillow==12.3.0`, and `pytimeparse==1.1.8` in `requirements.txt` (fixing Docker `alpine:3.17` builds), pinned `setup_22.x` in `docker-test/Dockerfile`, and resolved Hadolint warnings in `docker/Dockerfile`, `docker-test/Dockerfile`, and `docker-test/Dockerfile.pdns`.
-- **CI Workflows & Full Linter Compliance** — Added `LINTER_RULES_PATH: /` to `super-linter.yml`, upgraded `lock.yml` to `dessant/lock-threads@v6`, added `_config.yml` Jekyll exclusions, and achieved 0 errors across Flake8, Ruff, Yamllint, Actionlint, Hadolint, ShellCheck, and Markdownlint-cli2.
+- **CI Workflows, Latest GitHub Actions & Full Linter Compliance** — Added `LINTER_RULES_PATH: /` to `super-linter.yml`, upgraded GitHub Actions across all workflows (`actions/checkout@v7`, `oxsecurity/megalinter@v10`, `peter-evans/create-pull-request@v8`, `docker/build-push-action@v7`, `docker/setup-buildx-action@v4`, `docker/setup-qemu-action@v4`, `docker/login-action@v4`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, `actions/stale@v11`, `dessant/lock-threads@v6`), added `_config.yml` Jekyll exclusions, and achieved 0 errors across Flake8, Ruff, Yamllint, Actionlint, Hadolint, ShellCheck, and Markdownlint-cli2.
 
 ### 🚀 [0.4.4-alsyundawy] — 2026-10-03
 
