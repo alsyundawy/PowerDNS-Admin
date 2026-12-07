@@ -9,6 +9,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Production CI/CD recovery (Docker Build, MegaLinter v9, Super-Linter, Jekyll GitHub Pages), complete Flake8 zero-error compliance across all Python modules, strict platform runtime anchoring (Python max 3.10, Node.js 22 LTS, Debian 11 / Ubuntu 22.04), and CodeQL scanning fixes.
 
+### 🔒 Security Hardening & CodeQL Remediations
+
+- **LDAP Injection Prevention (CodeQL Alert #69 — CWE-90)** (`powerdnsadmin/models/user.py`, `powerdnsadmin/routes/user.py`)
+  - Eliminated unsanitized custom character-replacement fallback branches in `read_entitlements`, `is_validate` (AD group lookup), `escape_filter_chars`, and `/user/image` LDAP lookup so all user-controlled LDAP filter values route unconditionally through `ldap.filter.escape_filter_chars` with explicit string coercion.
+  - Enforced fail-closed behavior (`RuntimeError` in LDAP model methods, error logging with safe fallback in `/user/image`) when `python-ldap` is unavailable.
+- **Reflected XSS Remediation in API Proxy Endpoints (CodeQL Alerts #60–#68 — CWE-79/116)** (`powerdnsadmin/lib/helper.py`, `powerdnsadmin/routes/api.py`)
+  - Removed raw `Flask.Response` pass-through and non-JSON `Response` fallback branches in `make_forward_response`, serializing all non-empty responses strictly through `flask.jsonify(...)`.
+  - Updated `forward_request` error paths to return a `requests.Response`-compatible object (`_build_error_backend_response`) preserving `.status_code` and `.content` for downstream handlers.
+  - Enforced `X-Content-Type-Options: nosniff` across all `/api/v1/*` responses via `@api_bp.after_request`.
+  - Enforced secure session cookie defaults (`SESSION_COOKIE_HTTPONLY = True`, `SESSION_COOKIE_SECURE` default `True`) in `powerdnsadmin/default_config.py`.
+- **Security Regression Unit Tests** (`tests/unit/test_security_codeql_fixes.py`)
+  - Added automated unit coverage for LDAP filter escaping/fail-closed guarantees, invalid backend URL handling, XSS payload JSON serialization, and `X-Content-Type-Options: nosniff` headers.
+
 ### 🛡️ CI/CD & Pipeline Infrastructure Hardening
 
 - **Docker Image Build Recovery** (`docker/Dockerfile` & `docker-test/Dockerfile`)

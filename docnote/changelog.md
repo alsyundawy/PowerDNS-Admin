@@ -8,6 +8,19 @@ Dokumen ini memuat catatan teknis perbaikan, peningkatan keamanan, perubahan UI/
 
 > Pemulihan dan stabilisasi total pipeline CI/CD GitHub Actions (Docker Build, MegaLinter v9, Super-Linter, Jekyll GitHub Pages), eliminasi tuntas seluruh pelanggaran linter Flake8 (zero-error compliance) di seluruh codebase Python, kepatuhan batas runtime ketat (Python max 3.10, Node.js 22 LTS, Debian 11 Bullseye & Ubuntu 22.04 Jammy), serta remediasi CodeQL scanning.
 
+### 🔒 Pengerasan Keamanan & Remediasi CodeQL Scanning
+
+1. **Pencegahan LDAP Injection (CodeQL Alert #69 — CWE-90)** (`powerdnsadmin/models/user.py`, `powerdnsadmin/routes/user.py`)
+   - Menghilangkan jalur fallback karakter kustom pada `read_entitlements`, `is_validate` (pencarian grup AD), `escape_filter_chars`, dan pencarian gambar profil `/user/image` agar seluruh input pengguna dalam filter LDAP wajib melewati `ldap.filter.escape_filter_chars` dengan koersi string eksplisit.
+   - Menerapkan mekanisme fail-closed (`RuntimeError` pada metode LDAP model, pencatatan log aman tanpa eksekusi query pada `/user/image`) apabila pustaka `python-ldap` tidak tersedia.
+2. **Remediasi Reflected XSS pada Rute Proxy API (CodeQL Alerts #60–#68 — CWE-79/116)** (`powerdnsadmin/lib/helper.py`, `powerdnsadmin/routes/api.py`)
+   - Menghapus jalur pass-through `Flask.Response` mentah serta fallback `Response` non-JSON di `make_forward_response` sehingga seluruh respons non-kosong diserialisasi secara ketat menggunakan `flask.jsonify(...)`.
+   - Memperbaiki jalur error di `forward_request` menggunakan `_build_error_backend_response` berbasis `requests.Response` agar kontrak `.status_code` dan `.content` tetap terjaga di seluruh pemanggil API.
+   - Menegakkan header keamanan `X-Content-Type-Options: nosniff` di seluruh respons `/api/v1/*` melalui `@api_bp.after_request`.
+   - Menegakkan default keamanan cookie sesi (`SESSION_COOKIE_HTTPONLY = True`, `SESSION_COOKIE_SECURE` default `True`) pada `powerdnsadmin/default_config.py`.
+3. **Pengujian Regresi Keamanan Unit** (`tests/unit/test_security_codeql_fixes.py`)
+   - Menambahkan unit test regresi untuk validasi escaping filter LDAP, proteksi fail-closed LDAP, respons error proxy backend, sanitasi JSON terhadap payload HTML/XSS, serta header `X-Content-Type-Options: nosniff`.
+
 ### 🛡️ Pemulihan & Pengerasan Pipeline CI/CD
 
 1. **Pemulihan Docker Image Build** (`docker/Dockerfile` & `docker-test/Dockerfile`)

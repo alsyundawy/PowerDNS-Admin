@@ -2,11 +2,20 @@ import json
 from urllib.parse import urlsplit
 
 import requests
-from flask import Response, current_app, jsonify, request
+from flask import current_app, jsonify, request
 
 from ..models import Setting
 
 MIME_APPLICATION_JSON = "application/json"
+
+
+def _build_error_backend_response(message, status_code):
+    """Build a requests.Response-compatible error payload for failed proxy validation."""
+    error_resp = requests.Response()
+    error_resp.status_code = status_code
+    error_resp._content = json.dumps({"error": message}).encode("utf-8")
+    error_resp.headers["Content-Type"] = MIME_APPLICATION_JSON
+    return error_resp
 
 
 def forward_request():
@@ -35,7 +44,7 @@ def forward_request():
     # Validate and sanitize the target backend URL against SSRF
     base_parsed = urlsplit(pdns_api_url or "")
     if base_parsed.scheme not in ("http", "https") or not base_parsed.netloc:
-        return jsonify({"error": "invalid backend API configuration"}), 500
+        return _build_error_backend_response("invalid backend API configuration", 500)
 
     # Sanitize incoming path to prevent protocol-relative host redirection
     req_path = request.path
@@ -58,7 +67,7 @@ def forward_request():
     # Verify that the target URL strictly matches the trusted backend scheme and host
     parsed_target = urlsplit(url)
     if parsed_target.scheme != base_parsed.scheme or parsed_target.netloc != base_parsed.netloc:
-        return Response(response='{"error":"invalid request target"}', status=400, mimetype=MIME_APPLICATION_JSON)
+        return _build_error_backend_response("invalid request target", 400)
 
     resp = requests.request(request.method, url, headers=headers, verify=verify, json=data)
 
@@ -66,14 +75,12 @@ def forward_request():
 
 
 def make_forward_response(resp):
-    if isinstance(resp, Response):
-        return resp
     if resp.status_code == 204 or not resp.content:
         return "", resp.status_code
     try:
         content_str = resp.content.decode("utf-8") if isinstance(resp.content, bytes) else str(resp.content)
         data = json.loads(content_str)
         return jsonify(data), resp.status_code
-    except Exception:
+    except (ValueError, TypeError):
         content_str = resp.content.decode("utf-8", "replace") if isinstance(resp.content, bytes) else str(resp.content)
-        return Response(response=content_str, status=resp.status_code, mimetype=MIME_APPLICATION_JSON)
+        return jsonify({"message": content_str}), resp.status_code

@@ -73,6 +73,14 @@ from .base import csrf
 api_bp = Blueprint("api", __name__, url_prefix="/api/v1")
 apilist_bp = Blueprint("apilist", __name__, url_prefix="/")
 
+
+@api_bp.after_request
+def set_api_security_headers(response):
+    """Prevent MIME-type sniffing on API responses."""
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    return response
+
+
 #: The API views authenticate with HTTP Basic auth, which does not necessarily
 #: match the Flask-Login session user. Reuse the exact proxy the ``api_*``
 #: decorators use so guard and view always resolve to the same identity.

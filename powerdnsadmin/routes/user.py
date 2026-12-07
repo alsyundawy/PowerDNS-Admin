@@ -188,21 +188,20 @@ def image():
     setting = Setting()
 
     if session["authentication_type"] == "LDAP":
-        escaped_username = (
-            ldap.filter.escape_filter_chars(str(current_user.username or ""))
-            if (ldap and hasattr(ldap, "filter"))
-            else User().escape_filter_chars(str(current_user.username or ""))
-        )
-        search_filter = "(&({0}={1}){2})".format(
-            setting.get("ldap_filter_username"), escaped_username, setting.get("ldap_filter_basic")
-        )
-        result = User().ldap_search(search_filter, setting.get("ldap_base_dn"))
-        if result and result[0] and result[0][0] and result[0][0][1]:
-            user_obj = result[0][0][1]
-            for key in ["jpegPhoto", "thumbnailPhoto"]:
-                if key in user_obj and user_obj[key] and user_obj[key][0]:
-                    current_app.logger.debug(f"Return {key} from ldap as user image")
-                    return return_image(user_obj[key][0])
+        if ldap and hasattr(ldap, "filter"):
+            escaped_username = ldap.filter.escape_filter_chars(str(current_user.username or ""))
+            search_filter = "(&({0}={1}){2})".format(
+                setting.get("ldap_filter_username"), escaped_username, setting.get("ldap_filter_basic")
+            )
+            result = User().ldap_search(search_filter, setting.get("ldap_base_dn"))
+            if result and result[0] and result[0][0] and result[0][0][1]:
+                user_obj = result[0][0][1]
+                for key in ["jpegPhoto", "thumbnailPhoto"]:
+                    if key in user_obj and user_obj[key] and user_obj[key][0]:
+                        current_app.logger.debug(f"Return {key} from ldap as user image")
+                        return return_image(user_obj[key][0])
+        else:
+            current_app.logger.error("python-ldap is required for LDAP user image lookup")
 
     email = current_user.email
     if email and setting.get("gravatar_enabled"):

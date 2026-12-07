@@ -27,6 +27,14 @@ from .domain_user import DomainUser
 from .role import Role
 from .setting import Setting
 
+_LDAP_REQUIRED_ERROR = "python-ldap is required for LDAP operations"
+
+
+def _require_ldap(require_filter=False):
+    """Fail closed when python-ldap or ldap.filter is unavailable."""
+    if ldap is None or (require_filter and not hasattr(ldap, "filter")):
+        raise RuntimeError(_LDAP_REQUIRED_ERROR)
+
 
 class Anonymous(AnonymousUserMixin):
     def __init__(self):
@@ -176,6 +184,7 @@ class User(db.Model):
         return user_info
 
     def ldap_init_conn(self):
+        _require_ldap()
         ldap.set_option(ldap.OPT_X_TLS_REQUIRE_CERT, ldap.OPT_X_TLS_NEVER)
         conn = ldap.initialize(Setting().get("ldap_uri"))
         conn.set_option(ldap.OPT_REFERRALS, ldap.OPT_OFF)
@@ -189,14 +198,8 @@ class User(db.Model):
         """
         Escape chars for ldap search
         """
-        if ldap and hasattr(ldap, "filter"):
-            return ldap.filter.escape_filter_chars(str(filter_str or ""))
-        escape_chars = ["\\", "*", "(", ")", "\x00"]
-        replace_chars = ["\\5c", "\\2a", "\\28", "\\29", "\\00"]
-        res = str(filter_str or "")
-        for escape_char, replace_char in zip(escape_chars, replace_chars):
-            res = res.replace(escape_char, replace_char)
-        return res
+        _require_ldap(require_filter=True)
+        return ldap.filter.escape_filter_chars(str(filter_str or ""))
 
     def ldap_search(
         self,
@@ -207,6 +210,7 @@ class User(db.Model):
         baseDN=None,
         retrieveAttributes=None,
     ):
+        _require_ldap()
         search_filter = search_filter or searchFilter
         base_dn = base_dn or baseDN
         retrieve_attributes = retrieve_attributes or retrieveAttributes
@@ -234,6 +238,7 @@ class User(db.Model):
             current_app.logger.exception("LDAP search failed for base_dn: {0}".format(base_dn))
 
     def ldap_auth(self, ldap_username, password):
+        _require_ldap()
         try:
             conn = self.ldap_init_conn()
             conn.simple_bind_s(ldap_username, password)
@@ -272,6 +277,7 @@ class User(db.Model):
             return False
 
         if method == "LDAP":
+            _require_ldap(require_filter=True)
             LDAP_TYPE = Setting().get("ldap_type")
             LDAP_BASE_DN = Setting().get("ldap_base_dn")
             LDAP_FILTER_BASIC = Setting().get("ldap_filter_basic")
@@ -295,7 +301,7 @@ class User(db.Model):
                     return False
 
             # Escape user-controlled username before using it in LDAP filter
-            escaped_username = ldap.filter.escape_filter_chars(self.username or "")
+            escaped_username = ldap.filter.escape_filter_chars(str(self.username or ""))
             search_filter = "(&({0}={1}){2})".format(LDAP_FILTER_USERNAME, escaped_username, LDAP_FILTER_BASIC)
             current_app.logger.debug("Ldap searchFilter {0}".format(search_filter))
 
@@ -363,11 +369,7 @@ class User(db.Model):
                                     Operator=LDAP_OPERATOR_GROUP,
                                     User=LDAP_USER_GROUP,
                                 )
-                                user_dn = (
-                                    ldap.filter.escape_filter_chars(str(ldap_result[0][0][0] or ""))
-                                    if (ldap and hasattr(ldap, "filter"))
-                                    else self.escape_filter_chars(str(ldap_result[0][0][0] or ""))
-                                )
+                                user_dn = ldap.filter.escape_filter_chars(str(ldap_result[0][0][0] or ""))
                                 sf_groups = ""
 
                                 for group in ldap_group_security_roles.values():
@@ -710,14 +712,11 @@ class User(db.Model):
         """
         Get entitlements from ldap server associated with this user
         """
+        _require_ldap(require_filter=True)
         LDAP_BASE_DN = Setting().get("ldap_base_dn")
         LDAP_FILTER_USERNAME = Setting().get("ldap_filter_username")
         LDAP_FILTER_BASIC = Setting().get("ldap_filter_basic")
-        escaped_username = (
-            ldap.filter.escape_filter_chars(str(self.username or ""))
-            if (ldap and hasattr(ldap, "filter"))
-            else self.escape_filter_chars(str(self.username or ""))
-        )
+        escaped_username = ldap.filter.escape_filter_chars(str(self.username or ""))
         search_filter = "(&({0}={1}){2})".format(LDAP_FILTER_USERNAME, escaped_username, LDAP_FILTER_BASIC)
         current_app.logger.debug("Ldap searchFilter {0}".format(search_filter))
         ldap_result = self.ldap_search(search_filter, LDAP_BASE_DN, [key])
