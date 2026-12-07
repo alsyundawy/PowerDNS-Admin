@@ -29,8 +29,9 @@ WORKDIR /build
 # We copy just the requirements.txt first to leverage Docker cache
 COPY ./requirements.txt /build/requirements.txt
 
-# Get application dependencies
+# Get application dependencies (remove Alpine's distutils packaging* so pip 26+ can install cleanly)
 RUN pip install --no-cache-dir --upgrade pip && \
+    rm -rf /usr/lib/python3.10/site-packages/packaging* && \
     pip install --no-cache-dir --use-pep517 -r requirements.txt
 
 # Add sources
