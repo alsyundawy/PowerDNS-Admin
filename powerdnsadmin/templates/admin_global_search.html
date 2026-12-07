@@ -45,7 +45,7 @@
                                 <div class="form-group">
                                     <div class="input-group">
                                         <div class="input-group-prepend">
-                                            <label id="txtQuery" class="input-group-text">
+                                            <label for="txtQuery" class="input-group-text">
                                                 Search Query
                                             </label>
                                         </div>
@@ -93,7 +93,7 @@
                                 {% for domain in domains %}
                                     <tr class="odd gradeX">
                                         <td>
-                                            <a href="{{ url_for('domain.domain', domain_name=domain['name']) }}">{{ domain['name'] }}</a>
+                                            <a href="{{ url_for('domain.domain', domain_name=domain['name']) }}">{{ domain['name'] | pretty_domain_name }}</a>
                                         </td>
                                     </tr>
                                 {% endfor %}
@@ -130,7 +130,7 @@
                                 {% for record in records %}
                                     <tr class="odd gradeX">
                                         <td>
-                                            <a href="{{ url_for('domain.domain', domain_name=record['zone_id']) }}">{{ record['name'] }}</a>
+                                            <a href="{{ url_for('domain.domain', domain_name=record['zone_id']) }}">{{ record['name'] | pretty_domain_name }}</a>
                                         </td>
                                         <td>{{ record['type'] }}</td>
                                         <td>{{ 'Disabled' if record['disabled'] else 'Active' }}</td>
@@ -171,7 +171,7 @@
                                         <td>{{ comment['content'] }}</td>
                                         <td>{{ comment['name'] }}</td>
                                         <td>
-                                            <a href="{{ url_for('domain.domain', domain_name=comment['zone_id']) }}">{{ comment['zone_id'] }}</a>
+                                            <a href="{{ url_for('domain.domain', domain_name=comment['zone_id']) }}">{{ comment['zone_id'] | pretty_domain_name }}</a>
                                         </td>
                                     </tr>
                                 {% endfor %}

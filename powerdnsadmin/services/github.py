@@ -1,7 +1,7 @@
-from flask import current_app, redirect, request, session, url_for
+from flask import session
 
 from ..models.setting import Setting
-from .base import authlib_oauth_client
+from .base import authlib_oauth_client, make_session_token_updater
 
 
 def github_oauth():
@@ -11,10 +11,6 @@ def github_oauth():
     def fetch_github_token():
         return session.get("github_token")
 
-    def update_token(token):
-        session["github_token"] = token
-        return token
-
     authlib_params = {
         "client_id": Setting().get("github_oauth_key"),
         "client_secret": Setting().get("github_oauth_secret"),
@@ -23,7 +19,7 @@ def github_oauth():
         "request_token_url": None,
         "client_kwargs": {"scope": Setting().get("github_oauth_scope")},
         "fetch_token": fetch_github_token,
-        "update_token": update_token,
+        "update_token": make_session_token_updater("github_token"),
     }
 
     auto_configure = Setting().get("github_oauth_auto_configure")
@@ -35,19 +31,4 @@ def github_oauth():
         authlib_params["access_token_url"] = Setting().get("github_oauth_token_url")
         authlib_params["authorize_url"] = Setting().get("github_oauth_authorize_url")
 
-    github = authlib_oauth_client.register("github", **authlib_params)
-
-    @current_app.route("/github/authorized", methods=["GET"])
-    def github_authorized():
-        use_ssl = current_app.config.get("SERVER_EXTERNAL_SSL")
-        params = {"_external": True}
-        if isinstance(use_ssl, bool):
-            params["_scheme"] = "https" if use_ssl else "http"
-        session["github_oauthredir"] = url_for(".github_authorized", **params)
-        token = github.authorize_access_token()
-        if token is None:
-            return "Access denied: reason=%s error=%s" % (request.args["error"], request.args["error_description"])
-        session["github_token"] = token
-        return redirect(url_for("index.login", **params))
-
-    return github
+    return authlib_oauth_client.register("github", **authlib_params)

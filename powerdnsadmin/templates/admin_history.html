@@ -29,15 +29,21 @@
                     <div class="card card-outline card-secondary">
                         <div class="card-header with-border">
                             <h3 class="card-title">Activity Search</h3>
-                            {% if current_user.role.name == 'Administrator' %}
-                                <div class="card-tools">
+                            <div class="card-tools">
+                                {% if current_user.role.name == 'Administrator' %}
                                     <button type="button" class="btn btn-danger" data-toggle="modal"
                                             data-target="#modal_clear_history" title="Clear Activity">
                                         <i class="fa-solid fa-trash"></i>
                                         Clear Activity
                                     </button>
-                                </div>
-                            {% endif %}
+                                {% endif %}
+                                <button type="button" class="btn btn-tool ml-1" data-card-widget="collapse" title="Collapse" aria-label="Collapse">
+                                    <i class="fa-solid fa-minus"></i>
+                                </button>
+                                <button type="button" class="btn btn-tool" data-card-widget="maximize" title="Maximize" aria-label="Maximize">
+                                    <i class="fa-solid fa-expand"></i>
+                                </button>
+                            </div>
                         </div>
                         <form id="history-search-form" autocomplete="off">
                             <div class="card-body clearfix">
@@ -70,83 +76,81 @@
                                     <div class="tab-pane" id="tabs-act">
                                     </div>
                                     <div class="tab-pane" id="tabs-domain">
-                                        <td>
-                                            <label>Zone Name</label>
-                                        </td>
-                                        <td>
-                                            <div class="autocomplete" style="width:250px;">
-                                                <input type="text" class="form-control" id="domain_name_filter"
-                                                       name="domain_name_filter"
-                                                       placeholder="Enter * to search for any zone" value="">
+                                        <div class="form-row align-items-center mb-2">
+                                            <div class="col-auto">
+                                                <label for="domain_name_filter" class="col-form-label">Zone Name</label>
                                             </div>
-                                        </td>
-                                        <td>
-                                            <div style="position: relative; top:10px;">
-                                        <td>Record Changelog only &nbsp</td>
-                                        <td>
-                                            <input type="checkbox" id="domain_changelog_only_checkbox"
-                                                   name="domain_changelog_only_checkbox"
-                                                   class="checkbox"
-                                                   style="border:2px dotted #00f;display:block;background:#ff0000;">
-                                        </td>
+                                            <div class="col-auto">
+                                                <div class="autocomplete" style="width:250px;">
+                                                    <input type="text" class="form-control" id="domain_name_filter"
+                                                           name="domain_name_filter"
+                                                           placeholder="Enter * to search for any zone" value="">
+                                                </div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <label for="domain_changelog_only_checkbox" class="col-form-label">
+                                                    Record Changelog only &nbsp;
+                                                </label>
+                                            </div>
+                                            <div class="col-auto">
+                                                <input type="checkbox" id="domain_changelog_only_checkbox"
+                                                       name="domain_changelog_only_checkbox"
+                                                       class="checkbox">
+                                            </div>
+                                        </div>
                                     </div>
-                                    </td>
-                                </div>
-                                <div class="tab-pane" id="tabs-account">
-                                    <td><label>Account Name</label></td>
-                                    <td>
-                                        <div class="autocomplete" style="width:250px;">
-                                            <input type="text" class="form-control" id="account_name_filter"
-                                                   name="account_name_filter"
-                                                   placeholder="Enter * to search for any account" value="">
+                                    <div class="tab-pane" id="tabs-account">
+                                        <div class="form-row align-items-center mb-2">
+                                            <div class="col-auto">
+                                                <label for="account_name_filter" class="col-form-label">Account Name</label>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="autocomplete" style="width:250px;">
+                                                    <input type="text" class="form-control" id="account_name_filter"
+                                                           name="account_name_filter"
+                                                           placeholder="Enter * to search for any account" value="">
+                                                </div>
+                                            </div>
                                         </div>
-                                    </td>
-                                </div>
-                                <div class="tab-pane" id="tabs-auth">
-                                    <td><label>Username</label></td>
-                                    <td>
-                                        <div class="autocomplete" style="width:250px;">
-                                            <input type="text" class="form-control" id="auth_name_filter"
-                                                   name="auth_name_filter"
-                                                   placeholder="Enter * to search for any username" value="">
+                                    </div>
+                                    <div class="tab-pane" id="tabs-auth">
+                                        <div class="form-row align-items-center mb-2">
+                                            <div class="col-auto">
+                                                <label for="auth_name_filter" class="col-form-label">Username</label>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="autocomplete" style="width:250px;">
+                                                    <input type="text" class="form-control" id="auth_name_filter"
+                                                           name="auth_name_filter"
+                                                           placeholder="Enter * to search for any username" value="">
+                                                </div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <span class="col-form-label">Authenticator Types: &nbsp;</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <label class="mr-2 mb-0">
+                                                    <input type="checkbox" checked id="auth_all_checkbox"
+                                                           name="auth_all_checkbox" class="checkbox"> All
+                                                </label>
+                                                <label class="mr-2 mb-0">
+                                                    <input type="checkbox" checked id="auth_local_only_checkbox"
+                                                           name="auth_local_only_checkbox" class="checkbox"> LOCAL
+                                                </label>
+                                                <label class="mr-2 mb-0">
+                                                    <input type="checkbox" checked id="auth_oauth_only_checkbox"
+                                                           name="auth_oauth_only_checkbox" class="checkbox"> OAuth
+                                                </label>
+                                                <label class="mb-0">
+                                                    <input type="checkbox" checked id="auth_saml_only_checkbox"
+                                                           name="auth_saml_only_checkbox" class="checkbox"> SAML
+                                                </label>
+                                            </div>
                                         </div>
-                                    </td>
-
-                                    <td>
-                                        <div style="position: relative; top:10px;">
-                                    <td>Authenticator Types: &nbsp</td>
-                                    <td>&nbsp All</td>
-                                    <td>
-                                        <input type="checkbox" checked id="auth_all_checkbox" name="auth_all_checkbox"
-                                               class="checkbox"
-                                               style="border:2px dotted #00f;display:block;background:#ff0000;">
-                                    </td>
-                                    <td>&nbsp LOCAL</td>
-                                    <td>
-                                        <input type="checkbox" checked id="auth_local_only_checkbox"
-                                               name="auth_local_only_checkbox"
-                                               class="checkbox"
-                                               style="border:2px dotted #00f;display:block;background:#ff0000;">
-                                    </td>
-                                    <td>&nbsp OAuth</td>
-                                    <td>
-                                        <input type="checkbox" checked id="auth_oauth_only_checkbox"
-                                               name="auth_oauth_only_checkbox"
-                                               class="checkbox"
-                                               style="border:2px dotted #00f;display:block;background:#ff0000;">
-                                    </td>
-                                    <td>&nbsp SAML</td>
-                                    <td>
-                                        <input type="checkbox" checked id="auth_saml_only_checkbox"
-                                               name="auth_saml_only_checkbox"
-                                               class="checkbox"
-                                               style="border:2px dotted #00f;display:block;background:#ff0000;">
-                                    </td>
+                                    </div>
                                 </div>
-                                </td>
                             </div>
-                        </div>
-                        <div class="card-body">
+                            <div class="card-body">
                             <table id="Filters-Table">
                                 <thead>
                                 <th>Filters</th>
@@ -192,7 +196,7 @@
                                         </button>
                                     </td>
                                     <td>
-                                        <button id="clear-filters" name="clear-filters"
+                                        <button type="button" id="clear-filters" name="clear-filters"
                                                 class="btn btn-warning button-clearf"><i class="fa fa-trash"></i>&nbsp;Clear
                                             Filters
                                         </button>
@@ -203,7 +207,10 @@
                         </div>
                     </form>
                     <div id="table_from_ajax"></div>
+                    </div>
                 </div>
+            </div>
+        </div>
     </section>
 {% endblock %}
 
@@ -222,13 +229,13 @@
                     $("#table_from_ajax").html(response);
                 },
                 error: function (xhr) {
-                    console.log("Sending data: ", data, " failed")
+                    console.log("Loading activity table failed with status:", xhr.status);
                 }
             });
 
             var minDate = $('#min');
             var maxDate = $('#max');
-            domain_changelog = $('domain_changelog_only_checkbox');
+            var domain_changelog = $('#domain_changelog_only_checkbox');
 
             // Show/hide filters
             $('#domain_name_filter, #account_name_filter, #auth_name_filter').on('keyup change', function (e) {

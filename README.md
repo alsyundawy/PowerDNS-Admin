@@ -1,7 +1,7 @@
 # ⚡ PowerDNS-Admin — Modified by Alsyundawy
 
-[![Version](https://img.shields.io/badge/version-0.4.5--alsyundawy-brightgreen?style=for-the-badge)](https://github.com/alsyundawy/PowerDNS-Admin/releases)
-[![Python](https://img.shields.io/badge/python-max%203.10-3776ab?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Version](https://img.shields.io/badge/version-0.4.6--alsyundawy-brightgreen?style=for-the-badge)](https://github.com/alsyundawy/PowerDNS-Admin/releases)
+[![Python](https://img.shields.io/badge/python-%3E%3D3.10-3776ab?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Node.js](https://img.shields.io/badge/node.js-22%20LTS-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Platform](https://img.shields.io/badge/OS-Debian%2011%20%7C%20Ubuntu%2022.04-e95420?style=for-the-badge&logo=linux&logoColor=white)](docs/wiki/install/Running-PowerDNS-Admin-on-Ubuntu-or-Debian.md)
 [![Latest Release](https://img.shields.io/github/v/release/alsyundawy/PowerDNS-Admin?style=for-the-badge&logo=github)](https://github.com/alsyundawy/PowerDNS-Admin/releases)
@@ -22,7 +22,7 @@
 
 > **Languages / Bahasa:** English Documentation (`README.md`, [Wiki](docs/wiki/README.md), [CHANGELOG.md](CHANGELOG.md)) | [Catatan Teknis & Changelog Bahasa Indonesia (`docnote/changelog.md`)](docnote/changelog.md)
 
-A **modern, secure, and feature-rich** Web Management Interface for [PowerDNS](https://www.powerdns.com/), enhanced with advanced security hardening (CodeQL zero-alert compliance), Role-Based Access Control (RBAC), multi-backend authentication, dynamic zone templating, deterministic runtime support (Python max 3.10, Node.js 22 LTS, Debian 11 / Ubuntu 22.04), and automated database migration idempotency — maintained by **[@alsyundawy](https://github.com/alsyundawy)**.
+A **modern, secure, and feature-rich** Web Management Interface for [PowerDNS](https://www.powerdns.com/), enhanced with advanced security hardening (CodeQL zero-alert compliance), Role-Based Access Control (RBAC), multi-backend authentication, dynamic zone templating, AdminLTE 3.2.0 dark mode & appearance customizer, modern runtime support (Python >= 3.10 through 3.14, Node.js 22 LTS, Debian 11/12 / Ubuntu 22.04/24.04), and automated database migration idempotency — maintained by **[@alsyundawy](https://github.com/alsyundawy)**.
 
 ---
 
@@ -35,7 +35,7 @@ A **modern, secure, and feature-rich** Web Management Interface for [PowerDNS](h
 | 🛡️ **Security**        | TOTP 2FA with Replay Protection, RBAC, API Key Isolation, CSRF Protection, SSRF/XSS/LDAP Injection Hardening, `nosniff` API Headers, HttpOnly/Secure Session Cookie Defaults |
 | 📊 **Monitoring**      | Real-time PowerDNS Stats, Activity Logging, Audit Trail, Zone Change History                                                                                                 |
 | ⚡ **Automation**      | RESTful API for Zone/Record Automation, DynDNS2 Protocol, Docker & Compose Ready                                                                                             |
-| 🐍 **Compatibility**   | Python max 3.10 (`alpine:3.17`), Node.js 22 LTS, Debian 11 (Bullseye) / Ubuntu 22.04 (Jammy), Flask 2.2.5, SQLAlchemy 1.4.x, PostgreSQL / MySQL / SQLite                     |
+| 🐍 **Compatibility**   | Python >= 3.10 (`alpine:3.17` 3.10–3.14), Node.js 22 LTS, Debian 11/12 & Ubuntu 22.04/24.04, Flask 3.1.3, Flask-SQLAlchemy 3.1.1, SQLAlchemy 2.0.59, AdminLTE 3.2.0          |
 
 ---
 
@@ -64,7 +64,7 @@ cd PowerDNS-Admin
 docker-compose up -d
 ```
 
-### Option 3 — Manual Setup (Python max 3.10 & Node.js 22 LTS)
+### Option 3 — Manual Setup (Python >= 3.10 & Node.js 22 LTS)
 
 ```bash
 git clone https://github.com/alsyundawy/PowerDNS-Admin.git
@@ -122,6 +122,14 @@ PowerDNS-Admin supports configuration via environment variables or custom config
 ---
 
 ## 📋 Changelog Summary
+
+### 🚀 [0.4.6-alsyundawy] — 2026-12-07
+
+> Core stack upgrade (`Flask 3.1.3`, `Flask-SQLAlchemy 3.1.1`, `Flask-Migrate 4.1.0`, `Flask-Session 0.8.0`, `SQLAlchemy 2.0.59`, `jsonschema 4.26.0`, `itsdangerous 2.2.0`), full AdminLTE `3.2.0` UI features (Dark Mode, Appearance Customizer, Search, Toasts), staged 160-bit TOTP enrollment, `ON DELETE SET NULL` history FK + composite indexes, `APL`/`HTTPS`/`SVCB` records, `/healthcheck`, and recursive 38-pillar audit across Python, templates, JS/CSS, Shell, and Dockerfiles.
+
+- **Stack Upgrade & SQLAlchemy 2.0 Modernization** — Upgraded `Flask==3.1.3`, `Flask-Migrate==4.1.0`, `Flask-SQLAlchemy==3.1.1`, `Flask-Session==0.8.0`, `SQLAlchemy==2.0.59`, `jsonschema[format-nongpl]==4.26.0`, and `itsdangerous==2.2.0`; replaced `.query.get()` with `db.session.get()`, updated model timestamps, and kept full Python `>= 3.10` (`alpine:3.17`) through Python `3.14` compatibility.
+- **Full AdminLTE `3.2.0` UI Suite** — Synced `admin-lte@^3.2.0` (`3.2.0`) + `bootstrap@^4.6.2`, copied `/tmp/static/custom` in `docker/Dockerfile`, and enabled persistent Dark Mode, Control Sidebar customizer, Sidebar/Navbar search, CardWidgets, Toasts, Preloader, Scroll-to-Top, Maintenance badge, and Remove Zone modal.
+- **Security, DNS & Schema Hardening** — Added staged `otp_pending_secret` + widened 64-char `otp_secret` (`>= 112`-bit floor + `LegacyTOTP`), `history.domain_id` `ON DELETE SET NULL` + 4 composite indexes, `APL`/`HTTPS`/`SVCB` record helpers, `/healthcheck` liveness probe, `yaml.safe_load` fixes (CWE-502), backend timeouts, closed SAML file handles, and HTML/JS structure & accessibility fixes.
 
 ### 🚀 [0.4.5-alsyundawy] — 2026-12-07
 

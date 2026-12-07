@@ -1,6 +1,23 @@
+from flask import g, session
+from flask_login import current_user
+
 ADMINISTRATOR_ROLE = "Administrator"
 OPERATOR_ROLE = "Operator"
 ROLE_MANAGERS = (ADMINISTRATOR_ROLE, OPERATOR_ROLE)
+
+
+def browser_session_authenticated():
+    """Return whether ``current_user`` is backed by this browser session.
+
+    Basic Authorization and REMOTE_USER request-loader identities are per-request
+    credentials, not proof that sensitive self-service state belongs to the same
+    browser session.
+    """
+    if not current_user.is_authenticated:
+        return False
+    if getattr(g, "_request_loader_authenticated", False):
+        return False
+    return str(session.get("_user_id") or "") == str(current_user.get_id())
 
 
 def user_update_authorization_error(actor, target=None, requested_role_name=None, role_change=False):

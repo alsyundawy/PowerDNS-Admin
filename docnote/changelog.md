@@ -4,6 +4,43 @@ Dokumen ini memuat catatan teknis perbaikan, peningkatan keamanan, perubahan UI/
 
 ---
 
+## 🚀 Version 0.4.6-alsyundawy (2026-12-07)
+
+> Peningkatan stack inti Python (`Flask 3.1.3`, `Flask-SQLAlchemy 3.1.1`, `Flask-Migrate 4.1.0`, `Flask-Session 0.8.0`, `SQLAlchemy 2.0.59`, `jsonschema 4.26.0`, `itsdangerous 2.2.0`), aktivasi penuh fitur AdminLTE `3.2.0` (Dark Mode, Appearance Customizer, Sidebar/Navbar Search, Toasts, CardWidgets), pengerasan TOTP 160-bit (`otp_pending_secret`), migrasi retensi riwayat `ON DELETE SET NULL` + indeks komposit, dukungan tipe record `APL`/`HTTPS`/`SVCB`, endpoint `/healthcheck`, modal **Remove Zone**, serta audit menyeluruh 38 pilar rekayasa dan kepatuhan linter di seluruh repositori.
+
+### ✨ Modernisasi Stack & Fitur UI AdminLTE 3.2.0
+
+1. **Peningkatan Dependensi Inti & SQLAlchemy 2.0** (`requirements.txt`, `pyproject.toml`)
+   - Memperbarui pin ke `Flask==3.1.3`, `Flask-Migrate==4.1.0`, `Flask-SQLAlchemy==3.1.1`, `Flask-Session==0.8.0`, `SQLAlchemy==2.0.59`, `jsonschema[format-nongpl]==4.26.0`, dan `itsdangerous==2.2.0` dengan tetap menjaga dukungan penuh Python `>= 3.10` (`alpine:3.17` hingga Python `3.14`).
+   - Mengganti seluruh pemanggilan usang `.query.get(...)` menjadi `db.session.get(...)` di model dan rute, mengganti default `datetime.utcnow` di `powerdnsadmin/models/history.py` menjadi `_naive_utcnow()`, serta mengganti nama model internal sesi menjadi `_SessionModel` di `powerdnsadmin/__init__.py`.
+
+2. **Antarmuka AdminLTE `3.2.0` & Bootstrap `4.6.2` Lengkap** (`package.json`, `yarn.lock`, `docker/Dockerfile`, `powerdnsadmin/assets.py`)
+   - Menyelaraskan `admin-lte@^3.2.0` (`3.2.0`) bersama `bootstrap@^4.6.2` dan memastikan `docker/Dockerfile` menyalin direktori `/tmp/static/custom` ke image produksi.
+   - Menambahkan komponen navbar, pencarian sidebar, dan panel kostumisasi UI (`includes/adminlte_navbar_tools.html`, `includes/adminlte_sidebar_search.html`, `includes/adminlte_control_sidebar.html`, `static/custom/js/adminlte-features.js`, `static/custom/css/custom.css`): Dark Mode persisten (`#pda-dark-mode-toggle`), opsi tata letak navbar/sidebar/footer, pilihan tema warna, `window.pdaToast`, CardWidget collapse/maximize, tombol kembali ke atas (`#pda-back-to-top`), dan badge status mode Maintenance.
+   - Menambahkan modal konfirmasi penghapusan zona berbasis AJAX yang aman (`includes/dashboard_zone_delete.html`, `static/custom/js/dashboard-zone-delete.js`).
+
+### 🔐 Keamanan, DNS & Skema Basis Data
+
+1. **Enkripsi Sesi TOTP 160-bit Tervalidasi & Pengerasan Autentikasi** (`powerdnsadmin/lib/totp.py`, `powerdnsadmin/models/user.py`)
+   - Menambahkan kolom `otp_pending_secret` (`f6e5d4c3b2a1_add_otp_pending_secret.py`), memperlebar `user.otp_secret` menjadi `VARCHAR(64)` (`e5f6a7b8c9d0_widen_user_otp_secret.py`), mewajibkan entropi minimal `112-bit` pada aktivasi TOTP baru sambil tetap mempertahankan verifikasi `LegacyTOTP` 80-bit bagi akun lama.
+   - Memisahkan logika otorisasi dan skema ke modul khusus (`apikey_authorization.py`, `user_authorization.py`, `schema.py`, `services/base.py`), menambahkan endpoint `GET /healthcheck` (`powerdnsadmin/routes/index.py`), serta menambahkan dukungan opt-in tipe record DNS `APL`, `HTTPS`, dan `SVCB`.
+
+2. **Integritas Relasi Riwayat & Indeks Komposit** (`e3f4a5b6c7d8_set_null_history_domain_on_delete.py`)
+   - Memperbarui foreign key `history.domain_id` dengan `ondelete="SET NULL"` disertai pembersihan baris yatim lintas SQLite/MySQL/PostgreSQL, menambahkan indeks komposit (`history`, `domain_user`, `account_user`, `domain_setting`), dan menormalkan payload `null` di `powerdnsadmin/lib/history.py`.
+
+### 🐛 Audit 38 Pilar, Perbaikan Bug & Kepatuhan Linter
+
+1. **Perbaikan Backend, Keamanan & Kebocoran Resource** (`powerdnsadmin/`)
+   - Mencegah `UnboundLocalError` pada variabel `domain_master_ips` di `powerdnsadmin/routes/domain.py`.
+   - Mengganti `yaml.load(..., Loader)` menjadi `yaml.safe_load(...)` (CWE-502) pada `powerdnsadmin/lib/validators.py` dan `powerdnsadmin/routes/index.py`.
+   - Menambahkan timeout permintaan HTTP backend pada `powerdnsadmin/lib/helper.py`, menutup seluruh file handle SAML menggunakan context manager (`_read_text_file`) + guard `None` di `powerdnsadmin/services/saml.py`, memperbaiki mutasi list saat iterasi di `powerdnsadmin/routes/admin.py`, mengamankan parsing JSON/role API di `powerdnsadmin/routes/api.py`, menambahkan guard regex `None` pada `get_reverse_domain_name` di `powerdnsadmin/models/domain.py`, dan memperbaiki parsing boolean env `SERVER_EXTERNAL_SSL` di `powerdnsadmin/default_config.py`.
+
+2. **Perbaikan Templat HTML/Jinja2, JavaScript & Formatting** (`powerdnsadmin/templates/`, `powerdnsadmin/static/custom/`)
+   - Memperbaiki tag penutup `<div>` yang hilang/yatim serta struktur tabel pada `admin_history.html`, `admin_history_table.html`, `domain_setting.html`, dan `1register.html`; memperbaiki ID duplikat pada `domain_setting.html`, `admin_edit_key.html`, dan `admin_global_search.html`; mengganti tombol bersarang di dalam tautan, memperbaiki `aria-hidden` pada tombol fokus, menghapus komentar kondisional yatim/CSRF duplikat pada `resend_confirmation_email.html`, dan memperbaiki `ReferenceError: data is not defined` di skrip `admin_history.html`.
+   - Menambahkan sanitasi HTML (`_escapeHtml`), memperbaiki redeklarasi `var i` serta variabel global implisit di `custom.js`, menyelaraskan formatting Prettier & `shfmt`, menaikkan versi `0.4.6` / `0.4.6-alsyundawy`, dan memperbarui seluruh dokumentasi berbahasa Inggris serta Indonesia (`README.md`, `CHANGELOG.md`, `docnote/changelog.md`, `docs/`).
+
+---
+
 ## 🚀 Version 0.4.5-alsyundawy (2026-12-07)
 
 > Pemulihan total pipeline CI/CD GitHub Actions (Docker Build, MegaLinter v10, Super-Linter v9, Jekyll GitHub Pages, Lock Threads, pembaruan seluruh Action ke rilis terbaru), kepatuhan nol-error Flake8/Ruff/Hadolint/Markdownlint di seluruh codebase, penguncian batas runtime ketat (Python max 3.10, Node.js 22 LTS, Debian 11 Bullseye & Ubuntu 22.04 Jammy), serta remediasi tuntas seluruh alert keamanan CodeQL Python & JS (0 open alerts).

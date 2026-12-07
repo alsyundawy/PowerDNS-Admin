@@ -5,7 +5,9 @@ import json
 import os
 import re
 import string
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from authlib.integrations.base_client.errors import MismatchingStateError
 from flask import (
     Blueprint,
     abort,
@@ -19,7 +21,7 @@ from flask import (
     url_for,
 )
 from flask_login import current_user, login_required, login_user, logout_user
-from yaml import Loader, load
+from yaml import safe_load
 from zxcvbn import zxcvbn
 
 from ..decorators import dyndns_login_required
@@ -41,7 +43,7 @@ from ..services.azure import azure_oauth
 from ..services.email import send_account_verification
 from ..services.github import github_oauth
 from ..services.google import google_oauth
-from ..services.oidc import oidc_oauth
+from ..services.oidc import merge_oidc_claims, oidc_oauth
 from ..services.saml import SAML
 from ..services.token import confirm_token
 from .base import captcha, csrf, login_manager
@@ -79,6 +81,9 @@ def register_modules():
 
 @index_bp.before_request
 def before_request():
+    if request.endpoint in ("index.ping", "index.healthcheck"):
+        return None
+
     register_modules()
     # Check if user is anonymous
     g.user = current_user
@@ -105,72 +110,155 @@ def index():
 
 
 @index_bp.route("/ping", methods=["GET"])
+@csrf.exempt
 def ping():
     return make_response("ok")
 
 
+@index_bp.route("/healthcheck", methods=["GET"])
+@csrf.exempt
+def healthcheck():
+    return make_response("ok")
+
+
+def _external_url_params():
+    use_ssl = current_app.config.get("SERVER_EXTERNAL_SSL")
+    params: dict[str, bool | str] = {"_external": True}
+    if isinstance(use_ssl, bool):
+        params["_scheme"] = "https" if use_ssl else "http"
+    return params
+
+
+def _oauth_redirect(client_obj, setting_key, disabled_message, callback_endpoint):
+    if not Setting().get(setting_key) or client_obj is None:
+        current_app.logger.error(disabled_message)
+        abort(400)
+    redirect_uri = url_for(callback_endpoint, **_external_url_params())
+    return client_obj.authorize_redirect(redirect_uri)
+
+
+def _handle_oauth_callback(provider, client_obj, setting_key, disabled_message, callback_endpoint, token_key, error_reason_param="error"):
+    if not Setting().get(setting_key) or client_obj is None:
+        current_app.logger.error(disabled_message)
+        abort(400)
+
+    params = _external_url_params()
+    session[f"{provider}_oauthredir"] = url_for(callback_endpoint, **params)
+    try:
+        token = client_obj.authorize_access_token()
+    except MismatchingStateError:
+        current_app.logger.warning("OAuth callback for %s failed state validation", provider)
+        clear_session()
+        saml_enabled = current_app.config.get("SAML_ENABLED", False)
+        return (
+            render_template(
+                "login.html",
+                saml_enabled=saml_enabled,
+                error="Your authentication session expired. Please sign in again.",
+            ),
+            400,
+        )
+    except Exception as exc:
+        current_app.logger.warning("OAuth callback for %s failed: %s", provider, exc)
+        return render_template("errors/400.html", code=400, message="OAuth authentication failed."), 400
+
+    if token is None:
+        reason = request.args.get(error_reason_param, "unknown")
+        description = request.args.get("error_description", "unknown")
+        msg = "Access denied: reason={0} error={1}".format(reason, description)
+        return render_template("errors/400.html", code=400, message=msg), 400
+
+    session[token_key] = token
+    return redirect(url_for("index.login", **params))
+
+
 @index_bp.route("/google/login", methods=["GET"])
 def google_login():
-    if not Setting().get("google_oauth_enabled") or google is None:
-        current_app.logger.error(
-            "Google OAuth is disabled or you have not yet reloaded the pda application after enabling."
-        )
-        abort(400)
-    else:
-        use_ssl = current_app.config.get("SERVER_EXTERNAL_SSL")
-        params = {"_external": True}
-        if isinstance(use_ssl, bool):
-            params["_scheme"] = "https" if use_ssl else "http"
-        redirect_uri = url_for("google_authorized", **params)
-        return google.authorize_redirect(redirect_uri)
+    return _oauth_redirect(
+        google,
+        "google_oauth_enabled",
+        "Google OAuth is disabled or you have not yet reloaded the pda application after enabling.",
+        "index.google_authorized",
+    )
+
+
+@index_bp.route("/google/authorized", methods=["GET"])
+def google_authorized():
+    return _handle_oauth_callback(
+        "google",
+        google,
+        "google_oauth_enabled",
+        "Google OAuth is disabled or you have not yet reloaded the pda application after enabling.",
+        "index.google_authorized",
+        "google_token",
+        error_reason_param="error_reason",
+    )
 
 
 @index_bp.route("/github/login", methods=["GET"])
 def github_login():
-    if not Setting().get("github_oauth_enabled") or github is None:
-        current_app.logger.error(
-            "Github OAuth is disabled or you have not yet reloaded the pda application after enabling."
-        )
-        abort(400)
-    else:
-        use_ssl = current_app.config.get("SERVER_EXTERNAL_SSL")
-        params = {"_external": True}
-        if isinstance(use_ssl, bool):
-            params["_scheme"] = "https" if use_ssl else "http"
-        redirect_uri = url_for("github_authorized", **params)
-        return github.authorize_redirect(redirect_uri)
+    return _oauth_redirect(
+        github,
+        "github_oauth_enabled",
+        "Github OAuth is disabled or you have not yet reloaded the pda application after enabling.",
+        "index.github_authorized",
+    )
+
+
+@index_bp.route("/github/authorized", methods=["GET"])
+def github_authorized():
+    return _handle_oauth_callback(
+        "github",
+        github,
+        "github_oauth_enabled",
+        "Github OAuth is disabled or you have not yet reloaded the pda application after enabling.",
+        "index.github_authorized",
+        "github_token",
+    )
 
 
 @index_bp.route("/azure/login", methods=["GET"])
 def azure_login():
-    if not Setting().get("azure_oauth_enabled") or azure is None:
-        current_app.logger.error(
-            "Microsoft OAuth is disabled or you have not yet reloaded the pda application after enabling."
-        )
-        abort(400)
-    else:
-        use_ssl = current_app.config.get("SERVER_EXTERNAL_SSL")
-        params = {"_external": True}
-        if isinstance(use_ssl, bool):
-            params["_scheme"] = "https" if use_ssl else "http"
-        redirect_uri = url_for("azure_authorized", **params)
-        return azure.authorize_redirect(redirect_uri)
+    return _oauth_redirect(
+        azure,
+        "azure_oauth_enabled",
+        "Microsoft OAuth is disabled or you have not yet reloaded the pda application after enabling.",
+        "index.azure_authorized",
+    )
+
+
+@index_bp.route("/azure/authorized", methods=["GET"])
+def azure_authorized():
+    return _handle_oauth_callback(
+        "azure",
+        azure,
+        "azure_oauth_enabled",
+        "Microsoft OAuth is disabled or you have not yet reloaded the pda application after enabling.",
+        "index.azure_authorized",
+        "azure_token",
+    )
 
 
 @index_bp.route("/oidc/login", methods=["GET"])
 def oidc_login():
-    if not Setting().get("oidc_oauth_enabled") or oidc is None:
-        current_app.logger.error(
-            "OIDC OAuth is disabled or you have not yet reloaded the pda application after enabling."
-        )
-        abort(400)
-    else:
-        use_ssl = current_app.config.get("SERVER_EXTERNAL_SSL")
-        params = {"_external": True}
-        if isinstance(use_ssl, bool):
-            params["_scheme"] = "https" if use_ssl else "http"
-        redirect_uri = url_for("oidc_authorized", **params)
-        return oidc.authorize_redirect(redirect_uri)
+    return _oauth_redirect(
+        oidc,
+        "oidc_oauth_enabled",
+        "OIDC OAuth is disabled or you have not yet reloaded the pda application after enabling.",
+        "index.oidc_authorized",
+    )
+
+
+@index_bp.route("/oidc/authorized", methods=["GET"])
+def oidc_authorized():
+    return _handle_oauth_callback(
+        "oidc",
+        oidc,
+        "oidc_oauth_enabled",
+        "OIDC OAuth is disabled or you have not yet reloaded the pda application after enabling.",
+        "index.oidc_authorized",
+        "oidc_token",
+    )
 
 
 @index_bp.route("/login", methods=["GET", "POST"])
@@ -374,7 +462,7 @@ def login():
                     account_id = account.get_id_by_name(account_name=sanitized_group_name)
 
                     if account_id:
-                        account = Account.query.get(account_id)
+                        account = db.session.get(Account, account_id)
                         # check if user has permissions
                         account_users = account.get_user()
                         current_app.logger.info("Group: {} Users: {}".format(group_name, account_users))
@@ -399,11 +487,35 @@ def login():
         return authenticate_user(user, "Azure OAuth")
 
     if "oidc_token" in session:
-        user_data = oidc.userinfo()
-        oidc_username = user_data[Setting().get("oidc_oauth_username")]
-        oidc_first_name = user_data[Setting().get("oidc_oauth_firstname")]
-        oidc_last_name = user_data[Setting().get("oidc_oauth_last_name")]
-        oidc_email = user_data[Setting().get("oidc_oauth_email")]
+        try:
+            oidc_metadata = oidc.load_server_metadata() or {}
+        except Exception as e:
+            current_app.logger.warning(
+                "OIDC: unable to load server metadata ({}); falling back to relative userinfo endpoint".format(e)
+            )
+            oidc_metadata = {}
+
+        userinfo_endpoint = oidc_metadata.get("userinfo_endpoint") if isinstance(oidc_metadata, dict) else None
+        try:
+            userinfo_resp = oidc.get(userinfo_endpoint or "userinfo", timeout=15)
+            if hasattr(userinfo_resp, "raise_for_status"):
+                userinfo_resp.raise_for_status()
+            fetched_userinfo = userinfo_resp.json()
+        except Exception as e:
+            current_app.logger.error("OIDC: failed to fetch userinfo: {}".format(e))
+            fetched_userinfo = {}
+
+        user_data = merge_oidc_claims(session.get("oidc_token"), fetched_userinfo)
+        username_claim = Setting().get("oidc_oauth_username")
+        oidc_username = user_data.get(username_claim) if username_claim else None
+        if not oidc_username:
+            current_app.logger.error('OIDC: username claim "{}" not present in userinfo'.format(username_claim))
+            session.pop("oidc_token", None)
+            return redirect(url_for("index.login"))
+
+        oidc_first_name = user_data.get(Setting().get("oidc_oauth_firstname"), "") or ""
+        oidc_last_name = user_data.get(Setting().get("oidc_oauth_last_name"), "") or ""
+        oidc_email = user_data.get(Setting().get("oidc_oauth_email"), "") or ""
 
         user = User.query.filter_by(username=oidc_username).first()
         if not user:
@@ -478,7 +590,6 @@ def login():
         password = request.form["password"]
         otp_token = request.form.get("otptoken")
         auth_method = request.form.get("auth_method", "LOCAL")
-        session["authentication_type"] = "LDAP" if auth_method != "LOCAL" else "LOCAL"
         remember_me = True if "remember" in request.form else False
 
         if auth_method == "LOCAL" and not Setting().get("local_db_enabled"):
@@ -613,14 +724,20 @@ def get_azure_groups(uri):
 def authenticate_user(user, authenticator, remember=False):
     login_user(user, remember=remember)
     regenerate_session()
+    if authenticator in ("LOCAL", "LDAP"):
+        session["authentication_type"] = authenticator
+    elif authenticator == "SAML":
+        session["authentication_type"] = "SAML"
+    else:
+        session["authentication_type"] = "OAuth"
     signin_history(user.username, authenticator, True)
     if (
         Setting().get("otp_force")
         and Setting().get("otp_field_enabled")
         and not user.otp_secret
-        and session["authentication_type"] not in ["OAuth"]
+        and session.get("authentication_type") not in ["OAuth"]
     ):
-        user.update_profile(enable_otp=True)
+        user.begin_otp_enrollment()
         user_id = current_user.id
         prepare_welcome_user(user_id)
         return redirect(url_for("index.welcome"))
@@ -630,6 +747,7 @@ def authenticate_user(user, authenticator, remember=False):
 # Prepare user to enter /welcome screen, otherwise they won't have permission to do so
 def prepare_welcome_user(user_id):
     logout_user()
+    session.pop("authentication_type", None)
     session["welcome_user_id"] = user_id
 
 
@@ -669,6 +787,20 @@ def regenerate_session():
     session.modified = True
 
 
+def _build_oidc_logout_url(logout_url, oidc_token):
+    split_url = urlsplit(logout_url)
+    query_params = dict(parse_qsl(split_url.query))
+    query_params["post_logout_redirect_uri"] = url_for("index.login", _external=True)
+    client_id = Setting().get("oidc_oauth_key")
+    if client_id:
+        query_params["client_id"] = client_id
+    if isinstance(oidc_token, dict):
+        id_token = oidc_token.get("id_token")
+        if isinstance(id_token, str) and id_token:
+            query_params["id_token_hint"] = id_token
+    return urlunsplit((split_url.scheme, split_url.netloc, split_url.path, urlencode(query_params), split_url.fragment))
+
+
 @index_bp.route("/logout", methods=["GET"])
 def logout():
     if (
@@ -696,10 +828,20 @@ def logout():
         )
 
     redirect_uri = url_for("index.login")
+    oidc_token = session.get("oidc_token")
     oidc_logout = Setting().get("oidc_oauth_logout_url")
+    if not oidc_logout and oidc_token and oidc is not None:
+        try:
+            oidc_metadata = oidc.load_server_metadata() or {}
+            if isinstance(oidc_metadata, dict):
+                oidc_logout = oidc_metadata.get("end_session_endpoint")
+        except Exception:
+            oidc_logout = None
 
-    if "oidc_token" in session and oidc_logout:
-        redirect_uri = "{}?redirect_uri={}".format(oidc_logout, url_for("index.login", _external=True))
+    if oidc_token and oidc_logout:
+        redirect_uri = _build_oidc_logout_url(oidc_logout, oidc_token)
+
+    logout_username = current_user.username if current_user.is_authenticated else "Anonymous"
 
     # Clean cookies and flask session
     clear_session()
@@ -709,7 +851,7 @@ def logout():
     remote_user_logout_url = current_app.config.get("REMOTE_USER_LOGOUT_URL")
     if current_app.config.get("REMOTE_USER_ENABLED") and remote_user_logout_url:
         current_app.logger.debug(
-            'Redirecting remote user "{0}" to logout URL {1}'.format(current_user.username, remote_user_logout_url)
+            'Redirecting remote user "{0}" to logout URL {1}'.format(logout_username, remote_user_logout_url)
         )
         # Warning: if REMOTE_USER environment variable is still set and not cleared by
         # some external module, not defining a custom logout URL will trigger a loop
@@ -890,7 +1032,7 @@ def register():
                     if Setting().get("verify_user_email"):
                         send_account_verification(email)
                     if Setting().get("otp_force") and Setting().get("otp_field_enabled"):
-                        user.update_profile(enable_otp=True)
+                        user.begin_otp_enrollment()
                         prepare_welcome_user(user.id)
                         return redirect(url_for("index.welcome"))
                     else:
@@ -910,23 +1052,37 @@ def welcome():
         return redirect(url_for("index.index"))
 
     user = User(id=session["welcome_user_id"])
-    encoded_img_data = base64.b64encode(user.get_qrcode_value())
+    if not user.username:
+        session.pop("welcome_user_id", None)
+        return redirect(url_for("index.index"))
+    if not user.otp_pending_secret:
+        if user.otp_secret:
+            session.pop("welcome_user_id", None)
+            return redirect(url_for("index.index"))
+        user.begin_otp_enrollment()
+    if not user.otp_pending_secret:
+        session.pop("welcome_user_id", None)
+        return redirect(url_for("index.index"))
+
+    encoded_img_data = base64.b64encode(user.get_pending_qrcode_value())
 
     if request.method == "GET":
         return render_template("register_otp.html", qrcode_image=encoded_img_data.decode(), user=user)
     elif request.method == "POST":
-        otp_token = request.form.get("otptoken", "")
-        if otp_token and otp_token.isdigit():
-            good_token = user.verify_totp(otp_token)
-            if not good_token:
-                return render_template(
-                    "register_otp.html", qrcode_image=encoded_img_data.decode(), user=user, error="Invalid token"
-                )
-        else:
+        otp_token = request.form.get("otptoken", "").strip()
+        if not otp_token:
             return render_template(
                 "register_otp.html", qrcode_image=encoded_img_data.decode(), user=user, error="Token required"
             )
-        session.pop("welcome_user_id")
+        if not otp_token.isdigit() or not user.confirm_otp_enrollment(otp_token):
+            return render_template(
+                "register_otp.html", qrcode_image=encoded_img_data.decode(), user=user, error="Invalid token"
+            )
+        History(
+            msg="Two factor authentication enabled for user {0}".format(user.username),
+            created_by=user.username,
+        ).add()
+        session.pop("welcome_user_id", None)
         return redirect(url_for("index.index"))
 
 
@@ -1215,10 +1371,7 @@ def saml_authorized():
             user.firstname = name[0]
             user.lastname = " ".join(name[1:])
 
-        if group_attribute_name:
-            user_groups = session["samlUserdata"].get(group_attribute_name, [])
-        else:
-            user_groups = []
+        user_groups = session["samlUserdata"].get(group_attribute_name, []) if group_attribute_name else []
         if admin_attribute_name or group_attribute_name:
             user_accounts = set(user.get_accounts())
             saml_accounts = []
@@ -1234,30 +1387,29 @@ def saml_authorized():
             for account_name in session["samlUserdata"].get(account_attribute_name, []):
                 account = handle_account(account_name)
                 saml_accounts.append(account)
-            saml_accounts = set(saml_accounts)
-            for account in saml_accounts - user_accounts:
+            saml_account_set = set(saml_accounts)
+            for account in saml_account_set - user_accounts:
                 account.add_user(user)
                 history = History(
                     msg="Adding {0} to account {1}".format(user.username, account.name), created_by="SAML Assertion"
                 )
                 history.add()
-            for account in user_accounts - saml_accounts:
+            for account in user_accounts - saml_account_set:
                 account.remove_user(user)
                 history = History(
                     msg="Removing {0} from account {1}".format(user.username, account.name), created_by="SAML Assertion"
                 )
                 history.add()
-        if admin_attribute_name and "true" in session["samlUserdata"].get(admin_attribute_name, []):
-            uplift_to_admin(user)
-        elif admin_group_name in user_groups:
+        if (admin_attribute_name and "true" in session["samlUserdata"].get(admin_attribute_name, [])) or (
+            admin_group_name in user_groups
+        ):
             uplift_to_admin(user)
         elif operator_group_name in user_groups:
             uplift_to_operator(user)
-        elif admin_attribute_name or group_attribute_name:
-            if user.role.name != "User":
-                user.role_id = Role.get_id_by_name("User")
-                history = History(msg="Demoting {0} to user".format(user.username), created_by="SAML Assertion")
-                history.add()
+        elif (admin_attribute_name or group_attribute_name) and user.role.name != "User":
+            user.role_id = Role.get_id_by_name("User")
+            history = History(msg="Demoting {0} to user".format(user.username), created_by="SAML Assertion")
+            history.add()
         user.plain_text_password = None
         user.update_profile()
         session["authentication_type"] = "SAML"
@@ -1316,7 +1468,7 @@ def saml_logout():
         elif current_app.config.get("SAML_LOGOUT_URL") is not None:
             return redirect(current_app.config.get("SAML_LOGOUT_URL"))
         else:
-            return redirect(url_for("login"))
+            return redirect(url_for("index.login"))
     else:
         return render_template("errors/SAML.html", errors=errors)
 
@@ -1329,7 +1481,7 @@ def swagger_spec():
     try:
         spec_path = os.path.join(current_app.root_path, "swagger-spec.yaml")
         with open(spec_path, "r", encoding="utf-8") as spec:
-            loaded_spec = load(spec.read(), Loader)
+            loaded_spec = safe_load(spec.read())
     except Exception:
         current_app.logger.exception("Cannot view swagger spec")
         abort(500)

@@ -1,6 +1,8 @@
 # Installation on Docker
 
-The maintained release Docker image (`0.4.5-alsyundawy`, Alpine 3.17 / Python 3.10) is published as `alsyundawy/pda-legacy:latest` (upstream legacy reference: `powerdnsadmin/pda-legacy`).
+The maintained release Docker image (`0.4.6-alsyundawy`, Alpine 3.17 / Python 3.10, Node 22 LTS asset build with `/static/custom` included) is published as `alsyundawy/pda-legacy:latest` (upstream legacy reference: `powerdnsadmin/pda-legacy`).
+
+The container exposes a lightweight unauthenticated liveness endpoint at `GET /healthcheck` returning `200 OK` (`ok`) for orchestrator and reverse-proxy health checks.
 
 See the [Supported Environment Variables guide](../configuration/Environment-variables.md) for container configuration options.
 

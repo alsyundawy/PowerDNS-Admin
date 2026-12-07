@@ -38,19 +38,27 @@
                                 {% endif %}
                             </h3>
                             <div class="card-tools">
-                                <div class="nav-tabs-custom">
-                                    <ul class="nav nav-tabs card-header-tabs" id="custom-content-below-tab">
-                                        {% for tab_id in zone_tabs.order %}
-                                            <li class="nav-item">
-                                                <a class="nav-link {% if loop.first %}active{% endif %}"
-                                                   href="#tab_{{tab_id}}" data-toggle="pill" role="tab"
-                                                   aria-selected="{{ 'true' if loop.first else 'false' }}"
-                                                   aria-controls="tab_{{tab_id}}">
-                                                    Zones <b>{{ zone_tabs.tabs[tab_id].display_name }}</b>
-                                                </a>
-                                            </li>
-                                        {% endfor %}
-                                    </ul>
+                                <div class="d-flex align-items-center">
+                                    <div class="nav-tabs-custom mr-2">
+                                        <ul class="nav nav-tabs card-header-tabs" id="custom-content-below-tab">
+                                            {% for tab_id in zone_tabs.order %}
+                                                <li class="nav-item">
+                                                    <a class="nav-link {% if loop.first %}active{% endif %}"
+                                                       href="#tab_{{tab_id}}" data-toggle="pill" role="tab"
+                                                       aria-selected="{{ 'true' if loop.first else 'false' }}"
+                                                       aria-controls="tab_{{tab_id}}">
+                                                        Zones <b>{{ zone_tabs.tabs[tab_id].display_name }}</b>
+                                                    </a>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                    <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Collapse" aria-label="Collapse">
+                                        <i class="fa-solid fa-minus"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-tool" data-card-widget="maximize" title="Maximize" aria-label="Maximize">
+                                        <i class="fa-solid fa-expand"></i>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -197,6 +205,7 @@
             });
         /* {% endif %} */
     </script>
+    <script src="{{ url_for('static', filename='custom/js/dashboard-zone-delete.js') }}"></script>
 {% endblock %}
 
 {% block modals %}
@@ -288,4 +297,6 @@
             </div>
         </div>
     </div>
+
+    {% include 'includes/dashboard_zone_delete.html' %}
 {% endblock %}

@@ -89,13 +89,12 @@ def test_user_image_ldap_escapes_username_and_falls_back_when_ldap_missing(app, 
     fake_ldap = _make_fake_ldap()
 
     with (
-        patch("powerdnsadmin.routes.base.User") as mock_base_user,
+        patch("powerdnsadmin.routes.base.db.session.get", return_value=fake_user),
         patch("powerdnsadmin.routes.user.current_user", fake_user),
         patch("powerdnsadmin.routes.user.Setting") as mock_setting,
         patch("powerdnsadmin.routes.user.User") as mock_route_user,
         patch("powerdnsadmin.routes.user.ldap", fake_ldap),
     ):
-        mock_base_user.query.get.return_value = fake_user
         mock_setting.return_value.get.side_effect = lambda key: {
             "maintenance": False,
             "session_timeout": 10,
@@ -116,13 +115,12 @@ def test_user_image_ldap_escapes_username_and_falls_back_when_ldap_missing(app, 
         assert search_filter == "(&(uid=alice\\2a\\29\\28uid=\\2a)(objectClass=person))"
 
     with (
-        patch("powerdnsadmin.routes.base.User") as mock_base_user,
+        patch("powerdnsadmin.routes.base.db.session.get", return_value=fake_user),
         patch("powerdnsadmin.routes.user.current_user", fake_user),
         patch("powerdnsadmin.routes.user.Setting") as mock_setting,
         patch("powerdnsadmin.routes.user.User") as mock_route_user,
         patch("powerdnsadmin.routes.user.ldap", None),
     ):
-        mock_base_user.query.get.return_value = fake_user
         mock_setting.return_value.get.side_effect = lambda key: {
             "maintenance": False,
             "session_timeout": 10,

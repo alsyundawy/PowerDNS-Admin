@@ -35,7 +35,6 @@ class ApiKey(db.Model):
             self.plain_key = rand_key
             hashed = self.get_hashed_password(rand_key)
             self.key = hashed.decode("utf-8") if hashed else ""
-            current_app.logger.debug("Hashed key: {0}".format(self.key))
         else:
             self.key = key
 

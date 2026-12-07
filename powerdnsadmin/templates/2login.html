@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>Log In - {{ SITE_NAME }}</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="refresh" content="{{ 60 * SETTING.get('session_timeout') }}">
 
     <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
@@ -81,7 +81,7 @@
             {% endif %}
 
             {% if SETTING.get('ldap_enabled') or SETTING.get('local_db_enabled') %}
-                <form action="" method="post" novalidate>
+                <form action="{{ url_for('index.login') }}" method="post" novalidate>
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
 
                     <div class="input-group">

@@ -9,9 +9,9 @@ BIND_ADDRESS="${BIND_ADDRESS:-0.0.0.0:80}"
 
 GUNICORN_ARGS="-t ${GUNICORN_TIMEOUT} --workers ${GUNICORN_WORKERS} --bind ${BIND_ADDRESS} --log-level ${GUNICORN_LOGLEVEL}"
 if [ "$1" = "gunicorn" ]; then
-	/bin/sh -c "flask db upgrade"
-	# shellcheck disable=SC2086
-	exec "$@" ${GUNICORN_ARGS}
+  /bin/sh -c "flask db upgrade"
+  # shellcheck disable=SC2086
+  exec "$@" ${GUNICORN_ARGS}
 else
-	exec "$@"
+  exec "$@"
 fi

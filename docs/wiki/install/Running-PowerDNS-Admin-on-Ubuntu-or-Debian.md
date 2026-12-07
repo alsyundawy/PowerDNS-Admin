@@ -5,7 +5,7 @@ First setup your database accordingly:
 
 ## Install required packages
 
-### Install required packages for building Python libraries (`Python max 3.10`)
+### Install required packages for building Python libraries (`Python >= 3.10`)
 
 For Debian 11 (Bullseye) and Ubuntu 22.04 (Jammy):
 
@@ -20,7 +20,7 @@ Older systems might also need the following:
 sudo apt-get install -y libssl-dev libxml2-dev libxslt1-dev libxmlsec1-dev libffi-dev apt-transport-https virtualenv
 ```
 
-> **Note:** This release targets **Python max 3.10** (`3.10` default on Ubuntu 22.04 and `alpine:3.17`; ensure Python `3.10` is active when creating `venv`).
+> **Note:** This release targets **Python `>= 3.10`** (`3.10` default on Ubuntu 22.04 and `alpine:3.17`, and verified through Python `3.14`).
 
 ### Install Node.js 22 LTS
 
@@ -59,7 +59,7 @@ pip install -r requirements.txt
 
 ## Running PowerDNS-Admin
 
-Create a PowerDNS-Admin config file and adjust it for your environment. Change `SECRET_KEY` to a long random string that you generated yourself ([see Flask docs](https://flask.palletsprojects.com/en/2.2.x/config/#SECRET_KEY)):
+Create a PowerDNS-Admin config file and adjust it for your environment. Change `SECRET_KEY` to a long random string that you generated yourself ([see Flask docs](https://flask.palletsprojects.com/en/3.1.x/config/#SECRET_KEY)):
 
 ```bash
 cp /opt/web/powerdns-admin/configs/development.py /opt/web/powerdns-admin/configs/production.py

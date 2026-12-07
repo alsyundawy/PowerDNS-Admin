@@ -1,10 +1,11 @@
 import base64
 
-from flask import current_app, redirect, render_template, request, session, url_for
+from flask import current_app, g, jsonify, redirect, render_template, request, session, url_for
 from flask_login import LoginManager, logout_user
 from flask_seasurf import SeaSurf
 from flask_session_captcha import FlaskSessionCaptcha
 
+from ..models.base import db
 from ..models.user import User
 
 captcha = FlaskSessionCaptcha()
@@ -62,6 +63,8 @@ def handle_access_forbidden(e):
 
 
 def handle_page_not_found(e):
+    if request.path.startswith("/api/v1"):
+        return jsonify({"msg": "Not Found"}), 404
     return render_template("errors/404.html", code=404, message=e), 404
 
 
@@ -87,7 +90,11 @@ def load_user(id):
     """
     This will be current_user
     """
-    return User.query.get(int(id))
+    try:
+        user_id = int(id)
+    except (TypeError, ValueError):
+        return None
+    return db.session.get(User, user_id)
 
 
 @login_manager.request_loader
@@ -120,7 +127,10 @@ def login_via_authorization_header_or_remote_user(request):
         username, password = auth_components
 
         user = User(username=username, password=password, plain_text_password=password)
-        return load_if_valid(user, method=auth_method, src_ip=request.remote_addr)
+        valid_basic_user = load_if_valid(user, method=auth_method, src_ip=request.remote_addr)
+        if valid_basic_user is not None:
+            g._request_loader_authenticated = True
+        return valid_basic_user
 
     # Try login by checking a REMOTE_USER environment variable
     remote_user = request.remote_user
@@ -141,6 +151,7 @@ def login_via_authorization_header_or_remote_user(request):
         if valid_remote_user:
             # If we were successful in authenticating a trusted remote user, store it in session
             session["remote_user"] = valid_remote_user.username
+            g._request_loader_authenticated = True
 
         return valid_remote_user
 

@@ -232,6 +232,7 @@ def api_basic_auth(f):
             else:
                 user = User.query.filter(User.username == username).first()
                 g.basic_auth_user = user
+                g.basic_auth_method = auth_method
         except Exception as e:
             current_app.logger.error("Error: {0}".format(e))
             abort(401)
@@ -244,9 +245,8 @@ def api_basic_auth(f):
 def is_json(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if request.method in ["POST", "PUT", "PATCH"]:
-            if not request.is_json:
-                raise RequestIsNotJSON()
+        if request.method in ["POST", "PUT", "PATCH"] and not request.is_json:
+            raise RequestIsNotJSON()
         return f(*args, **kwargs)
 
     return decorated_function
@@ -419,7 +419,7 @@ def apikey_can_access_domain(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if g.apikey.role.name not in ["Administrator", "Operator"]:
-            zone_id = kwargs.get("zone_id").rstrip(".")
+            zone_id = (kwargs.get("zone_id") or "").rstrip(".")
             domain_names = [item.name for item in g.apikey.domains]
 
             accounts = g.apikey.accounts

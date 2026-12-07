@@ -1,18 +1,24 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from flask import current_app
 
 from .base import db
 
 
+def _naive_utcnow():
+    """Return current UTC time as naive datetime compatible with legacy schemas."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
 class History(db.Model):
+    __table_args__ = (db.Index("ix_history_domain_id_created_on", "domain_id", "created_on"),)
     id = db.Column(db.Integer, primary_key=True)
     # format of msg field must not change. History traversing is done using part of the msg field
     msg = db.Column(db.String(256))
     detail = db.Column(db.Text())
     created_by = db.Column(db.String(128))
-    created_on = db.Column(db.DateTime, index=True, default=datetime.utcnow)
-    domain_id = db.Column(db.Integer, db.ForeignKey("domain.id"), nullable=True)
+    created_on = db.Column(db.DateTime, index=True, default=_naive_utcnow)
+    domain_id = db.Column(db.Integer, db.ForeignKey("domain.id", ondelete="SET NULL"), nullable=True)
 
     def __init__(self, id=None, msg=None, detail=None, created_by=None, domain_id=None):
         self.id = id

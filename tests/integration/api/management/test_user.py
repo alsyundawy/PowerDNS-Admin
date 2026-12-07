@@ -165,7 +165,7 @@ class TestIntegrationApiManagementUser(IntegrationApiManagement):
         data = res.get_json(force=True)
         assert res.status_code == 201
         assert isinstance(data, dict)
-        assert len(data) == 6
+        assert len(data) == 7
         assert data.get("id", None)
 
         # Check user
@@ -235,7 +235,7 @@ class TestIntegrationApiManagementUser(IntegrationApiManagement):
         data = res.get_json(force=True)
         assert res.status_code == 201
         assert isinstance(data, dict)
-        assert len(data) == 6
+        assert len(data) == 7
         assert data.get("id", None)
 
         # Check user

@@ -5,12 +5,12 @@
 {% macro dnssec(domain) %}
     {% if domain.dnssec %}
         <td>
-            <button class="btn badge btn-success button_dnssec" title="Edit DNSSEC" id="{{ domain.name }}"><i
+            <button type="button" class="btn badge btn-success button_dnssec" title="Edit DNSSEC" id="{{ domain.name }}"><i
                     class="fa-solid fa-lock"></i></button>
         </td>
     {% else %}
         <td>
-            <button class="btn badge btn-danger button_dnssec" title="Enable DNSSEC" id="{{ domain.name }}"><i
+            <button type="button" class="btn badge btn-danger button_dnssec" title="Enable DNSSEC" id="{{ domain.name }}"><i
                     class="fa-solid fa-lock-open"></i></button>
         </td>
     {% endif %}
@@ -68,8 +68,9 @@
 
                 {% if current_user.role.name in ['Administrator', 'Operator'] or allow_user_remove_domain %}
                     <div class="dropdown-divider"></div>
-                    <button type="button" class="dropdown-item btn-secondary button_delete"
-                            onclick="window.location.href='{{ url_for('domain.remove') }}'">
+                    <button type="button" class="dropdown-item btn-secondary button_delete dashboard-remove-zone"
+                            data-domain="{{ domain.name }}"
+                            data-display-name="{{ domain.name | pretty_domain_name }}">
                         <span style="color: red;"><i class="fa-solid fa-trash"></i>&nbsp;Remove Zone</span>
                     </button>
                 {% endif %}

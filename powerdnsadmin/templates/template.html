@@ -28,7 +28,7 @@
                     <div class="row">
                         <div class="col-12">
                             <div class="alert alert-danger alert-dismissible">
-                                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span>
                                 </button>
                                 <h4>
                                     <i class="fa-solid fa-ban"></i> Error!
@@ -53,10 +53,8 @@
                         <div class="card-header">
                             <h3 class="card-title">Templates</h3>
                             <div class="card-tools">
-                                <a href="{{ url_for('admin.create_template') }}">
-                                    <button type="button" class="btn btn-primary">
-                                        <i class="fa-solid fa-plus"></i> Create Template
-                                    </button>
+                                <a href="{{ url_for('admin.create_template') }}" class="btn btn-primary">
+                                    <i class="fa-solid fa-plus"></i> Create Template
                                 </a>
                             </div>
                         </div>

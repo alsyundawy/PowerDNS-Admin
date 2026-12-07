@@ -144,11 +144,11 @@ def domains_custom(tab_id):
 
     filtered_count = domains.count()
 
-    start = int(request.args.get("start", 0))
+    page_start = int(request.args.get("start", 0))
     length = min(int(request.args.get("length", 0)), max(100, int(Setting().get("default_domain_table_size"))))
 
     if length != -1:
-        domains = domains[start : start + length]
+        domains = domains[page_start : page_start + length]
 
     data = []
     for domain in domains:
@@ -180,10 +180,10 @@ def dashboard():
         return redirect(url_for("admin.setting_pdns"))
 
     BG_DOMAIN_UPDATE = Setting().get("bg_domain_updates")
-    if not BG_DOMAIN_UPDATE:
+    if not BG_DOMAIN_UPDATE and current_user.role.name in ["Administrator", "Operator"]:
         current_app.logger.info("Updating zones in foreground...")
         Domain().update()
-    else:
+    elif BG_DOMAIN_UPDATE:
         current_app.logger.info("Updating zones in background...")
 
     show_bg_domain_button = BG_DOMAIN_UPDATE

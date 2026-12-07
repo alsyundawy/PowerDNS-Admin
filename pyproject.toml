@@ -1,15 +1,15 @@
 [project]
 name = "powerdns-admin"
-version = "0.4.5-alsyundawy"
+version = "0.4.6-alsyundawy"
 description = "A PowerDNS web interface with advanced features"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Alsyundawy" }]
 dependencies = [
-    "flask>=2.2.5",
-    "flask-sqlalchemy>=2.5.1",
-    "sqlalchemy>=1.4.0",
+    "flask>=3.1.3",
+    "flask-sqlalchemy>=3.1.1",
+    "sqlalchemy>=2.0.59",
 ]
 
 [tool.ruff]

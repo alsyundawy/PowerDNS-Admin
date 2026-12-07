@@ -120,7 +120,7 @@
 
       {% if SETTING.get('ldap_enabled') or SETTING.get('local_db_enabled') %}
       <form id="loginForm"
-            action=""
+            action="{{ url_for('index.login') }}"
             method="post"
             novalidate
             autocomplete="off"

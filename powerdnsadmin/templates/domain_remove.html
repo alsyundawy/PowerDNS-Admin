@@ -36,10 +36,10 @@
                             <div class="card-body">
                                 <div class="form-group">
                                     <label for="domainid">Zone</label>
-                                    <select id=domainid class="form-control" style="width:15em;">
+                                    <select id="domainid" class="form-control" style="width:15em;">
                                         <option value="0">- Select Zone -</option>
                                         {% for domain in domainss %}
-                                            <option value="{{ domain.id }}">{{ domain.name }}</option>
+                                            <option value="{{ domain.id }}" data-domain="{{ domain.name }}">{{ domain.name | pretty_domain_name }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -88,8 +88,9 @@
             }
 
             var modal = $("#modal_delete");
-            var domain = $("#domainid option:selected").text();
-            var info = "Are you sure you want to delete the zone " + domain + "?";
+            var selected = $("#domainid option:selected");
+            var domain = selected.data("domain") || selected.text();
+            var info = "Are you sure you want to delete the zone " + selected.text() + "?";
             modal.find('.modal-body p').text(info);
             modal.find('#button_delete_confirm').click(function () {
                 $.post($SCRIPT_ROOT + '/domain/remove', {

@@ -942,7 +942,7 @@
         <div class="alert" role="alert" aria-live="polite">{{ error | e }}</div>
         {% endif %} {% if SETTING.get('ldap_enabled') or
         SETTING.get('local_db_enabled') %}
-        <form id="loginForm" method="post" accept-charset="UTF-8">
+        <form id="loginForm" action="{{ url_for('index.login') }}" method="post" accept-charset="UTF-8">
           <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
 
           {# Honeypot anti-bot trap: hidden from humans, visible to bots #}

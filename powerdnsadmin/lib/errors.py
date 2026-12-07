@@ -7,15 +7,8 @@ class StructuredException(Exception):
         self.name = name
 
     def to_dict(self):
-        rv = {}
-        msg = ""
-        if self.name:
-            msg = "{0} {1}".format(self.message, self.name)
-        else:
-            msg = self.message
-
-        rv["msg"] = msg
-        return rv
+        msg = "{0} {1}".format(self.message, self.name) if self.name else self.message
+        return {"msg": msg}
 
 
 class DomainNotExists(StructuredException):

@@ -88,20 +88,20 @@ class SAML(object):
             "query_string": request.query_string,
         }
 
+    @staticmethod
+    def _read_text_file(file_path):
+        with open(file_path, "r", encoding="utf-8") as fp:
+            return fp.read()
+
     def init_saml_auth(self, req):
-        own_url = ""
-        if req["https"] == "on":
-            own_url = "https://"
-        else:
-            own_url = "http://"
+        own_url = "https://" if req["https"] == "on" else "http://"
         own_url += req["http_host"]
         metadata = self.get_idp_data()
-        settings = {}
-        settings["sp"] = {}
+        settings: dict[str, dict] = {"sp": {}}
         if "SAML_NAMEID_FORMAT" in current_app.config:
             settings["sp"]["NameIDFormat"] = current_app.config["SAML_NAMEID_FORMAT"]
         else:
-            settings["sp"]["NameIDFormat"] = self.idp_data.get("sp", {}).get(
+            settings["sp"]["NameIDFormat"] = (self.idp_data or {}).get("sp", {}).get(
                 "NameIDFormat", "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified"
             )
         settings["sp"]["entityId"] = current_app.config["SAML_SP_ENTITY_ID"]
@@ -111,23 +111,16 @@ class SAML(object):
             saml_key_file = current_app.config["SAML_KEY"]
 
             if os.path.isfile(saml_cert_file):
-                cert = open(saml_cert_file, "r").readlines()
-                settings["sp"]["x509cert"] = "".join(cert)
+                settings["sp"]["x509cert"] = self._read_text_file(saml_cert_file)
             if os.path.isfile(saml_key_file):
-                key = open(saml_key_file, "r").readlines()
-                settings["sp"]["privateKey"] = "".join(key)
+                settings["sp"]["privateKey"] = self._read_text_file(saml_key_file)
 
         else:
-            if (os.path.isfile(CERT_FILE)) and (os.path.isfile(KEY_FILE)):
-                cert = open(CERT_FILE, "r").readlines()
-                key = open(KEY_FILE, "r").readlines()
-            else:
+            if not (os.path.isfile(CERT_FILE) and os.path.isfile(KEY_FILE)):
                 create_self_signed_cert()
-                cert = open(CERT_FILE, "r").readlines()
-                key = open(KEY_FILE, "r").readlines()
 
-            settings["sp"]["x509cert"] = "".join(cert)
-            settings["sp"]["privateKey"] = "".join(key)
+            settings["sp"]["x509cert"] = self._read_text_file(CERT_FILE)
+            settings["sp"]["privateKey"] = self._read_text_file(KEY_FILE)
 
         if "SAML_SP_REQUESTED_ATTRIBUTES" in current_app.config:
             saml_req_attr = json.loads(current_app.config["SAML_SP_REQUESTED_ATTRIBUTES"])

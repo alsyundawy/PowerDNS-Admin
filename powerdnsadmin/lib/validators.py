@@ -2,7 +2,7 @@ import os
 
 from bravado_core.spec import Spec
 from bravado_core.validate import validate_object
-from yaml import Loader, load
+from yaml import safe_load
 
 
 def validate_zone(zone):
@@ -13,9 +13,9 @@ def validate_apikey(apikey):
     validate_object(spec, apikey_spec, apikey)
 
 
-def get_swagger_spec(spec_path):
-    with open(spec_path, "r") as spec:
-        return load(spec.read(), Loader)
+def get_swagger_spec(path):
+    with open(path, "r", encoding="utf-8") as spec_file:
+        return safe_load(spec_file.read())
 
 
 bravado_config = {

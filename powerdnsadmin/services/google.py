@@ -1,7 +1,7 @@
-from flask import current_app, redirect, request, session, url_for
+from flask import session
 
 from ..models.setting import Setting
-from .base import authlib_oauth_client
+from .base import authlib_oauth_client, make_session_token_updater
 
 
 def google_oauth():
@@ -11,10 +11,6 @@ def google_oauth():
     def fetch_google_token():
         return session.get("google_token")
 
-    def update_token(token):
-        session["google_token"] = token
-        return token
-
     authlib_params = {
         "client_id": Setting().get("google_oauth_client_id"),
         "client_secret": Setting().get("google_oauth_client_secret"),
@@ -22,7 +18,7 @@ def google_oauth():
         "request_token_url": None,
         "client_kwargs": {"scope": Setting().get("google_oauth_scope")},
         "fetch_token": fetch_google_token,
-        "update_token": update_token,
+        "update_token": make_session_token_updater("google_token"),
     }
 
     auto_configure = Setting().get("google_oauth_auto_configure")
@@ -34,22 +30,4 @@ def google_oauth():
         authlib_params["access_token_url"] = Setting().get("google_token_url")
         authlib_params["authorize_url"] = Setting().get("google_authorize_url")
 
-    google = authlib_oauth_client.register("google", **authlib_params)
-
-    @current_app.route("/google/authorized", methods=["GET"])
-    def google_authorized():
-        use_ssl = current_app.config.get("SERVER_EXTERNAL_SSL")
-        params = {"_external": True}
-        if isinstance(use_ssl, bool):
-            params["_scheme"] = "https" if use_ssl else "http"
-        session["google_oauthredir"] = url_for(".google_authorized", **params)
-        token = google.authorize_access_token()
-        if token is None:
-            return "Access denied: reason=%s error=%s" % (
-                request.args["error_reason"],
-                request.args["error_description"],
-            )
-        session["google_token"] = token
-        return redirect(url_for("index.login", **params))
-
-    return google
+    return authlib_oauth_client.register("google", **authlib_params)

@@ -1,4 +1,26 @@
+/* global document, window, navigator, setInterval, clearInterval, setTimeout, console, $, jQuery, $SCRIPT_ROOT, PDNS_VERSION, records_allow_edit, ttl_options, showSuccessModal, showErrorModal */
 var dnssecKeyList = [];
+
+function _escapeHtml(value) {
+  return String(value === undefined || value === null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function _extractErrorMessage(jqXHR) {
+  try {
+    var responseJson = jQuery.parseJSON(jqXHR.responseText);
+    if (responseJson && responseJson["msg"]) {
+      return responseJson["msg"];
+    }
+  } catch (_err) {
+    /* Response body may not be valid JSON */
+  }
+  return "Request failed (HTTP " + jqXHR.status + ")";
+}
 
 function applyChanges(data, url, showResult, refreshPage) {
   $.ajax({
@@ -15,14 +37,13 @@ function applyChanges(data, url, showResult, refreshPage) {
         showSuccessModal(data["msg"] || "Applied changes successfully");
       }
       if (refreshPage) {
-        location.reload(true);
+        window.location.reload();
       }
     },
 
     error: function (jqXHR, status) {
       console.log(jqXHR);
-      var responseJson = jQuery.parseJSON(jqXHR.responseText);
-      showErrorModal(responseJson["msg"]);
+      showErrorModal(_extractErrorMessage(jqXHR));
     },
   });
 }
@@ -53,8 +74,7 @@ function applyRecordChanges(data, domain) {
 
     error: function (jqXHR, status) {
       console.log(jqXHR);
-      var responseJson = jQuery.parseJSON(jqXHR.responseText);
-      showErrorModal(responseJson["msg"]);
+      showErrorModal(_extractErrorMessage(jqXHR));
     },
   });
 }
@@ -143,14 +163,14 @@ function editRow(oTable, nRow) {
     record_types +=
       '<option value="' + record_type + '">' + record_type + "</option>";
   }
-  for (var i = 0; i < ttl_options.length; i++) {
+  for (var j = 0; j < ttl_options.length; j++) {
     ttl_opts +=
       '<option value="' +
-      ttl_options[i][0] +
+      ttl_options[j][0] +
       '">' +
-      ttl_options[i][1] +
+      ttl_options[j][1] +
       "</option>";
-    if (ttl_options[i][0] == aData[3]) {
+    if (ttl_options[j][0] == aData[3]) {
       ttl_not_found = false;
     }
   }
@@ -217,8 +237,7 @@ function enable_dns_sec(url, csrf_token) {
         modal.find(".modal-body p").text(data["msg"]);
       } else {
         modal.modal("hide");
-        //location.reload();
-        window.location.reload(true);
+        window.location.reload();
       }
     },
     "json",
@@ -237,18 +256,19 @@ function getdnssec(url, domain) {
       var dnssec = data["dnssec"];
 
       if (dnssec.length == 0 && parseFloat(PDNS_VERSION) >= 4.1) {
-        dnssec_msg = "<h3>DNSSEC is disabled. Click on Enable to activate it.";
+        dnssec_msg =
+          "<h3>DNSSEC is disabled. Click on Enable to activate it.</h3>";
         modal.find(".modal-body p").html(dnssec_msg);
         dnssec_footer =
           '<button type="button" class="btn btn-success button_dnssec_enable pull-left" id="' +
-          domain +
+          _escapeHtml(domain) +
           '">Enable</button><button type="button" class="btn btn-default pull-right" data-dismiss="modal">Cancel</button>';
         modal.find(".modal-footer ").html(dnssec_footer);
       } else {
         if (parseFloat(PDNS_VERSION) >= 4.1) {
           dnssec_footer =
             '<button type="button" class="btn btn-danger button_dnssec_disable pull-left" id="' +
-            domain +
+            _escapeHtml(domain) +
             '">Disable DNSSEC</button><button type="button" class="btn btn-default pull-right" data-dismiss="modal">Close</button>';
           modal.find(".modal-footer ").html(dnssec_footer);
         }
@@ -257,25 +277,23 @@ function getdnssec(url, domain) {
             dnssec_msg +=
               "<form>" +
               "<h3><strong>" +
-              dnssec[i]["keytype"] +
+              _escapeHtml(dnssec[i]["keytype"]) +
               "</strong></h3>" +
               "<strong>DNSKEY</strong>" +
-              '<input class="form-control" autocomplete="off" type="text" readonly="true" value="' +
-              dnssec[i]["dnskey"] +
-              '">' +
-              "</form>" +
-              "<br/>";
+              '<input class="form-control" autocomplete="off" type="text" readonly value="' +
+              _escapeHtml(dnssec[i]["dnskey"]) +
+              '">';
             if (dnssec[i]["ds"]) {
               var dsList = dnssec[i]["ds"];
               dnssec_msg += "<strong>DS</strong>";
               for (var j = 0; j < dsList.length; j++) {
                 dnssec_msg +=
-                  '<input class="form-control" autocomplete="off" type="text" readonly="true" value="' +
-                  dsList[j] +
+                  '<input class="form-control" autocomplete="off" type="text" readonly value="' +
+                  _escapeHtml(dsList[j]) +
                   '">';
               }
             }
-            dnssec_msg += "</form>";
+            dnssec_msg += "</form><br/>";
           }
         }
       }
@@ -288,13 +306,14 @@ function getdnssec(url, domain) {
 function reload_domains(url) {
   $.getJSON(url, function (data) {
     $("#modal_bg_reload_content").html(
-      '<i class="fa fa-check"></i> Finished: ' + data["result"]["msg"],
+      '<i class="fa fa-check"></i> Finished: ' +
+        _escapeHtml(data["result"]["msg"]),
     );
   });
 }
 
 // pretty JSON
-json_library = {
+var json_library = {
   replacer: function (match, pIndent, pKey, pVal, pEnd) {
     var key = "<span class=json-key>";
     var val = "<span class=json-value>";

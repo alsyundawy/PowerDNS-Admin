@@ -7,7 +7,7 @@
     <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1" name="viewport">
-    <META HTTP-EQUIV="REFRESH" CONTENT="{{ 60 * SETTING.get('session_timeout') }}">
+    <meta http-equiv="refresh" content="{{ 60 * SETTING.get('session_timeout') }}">
     {% assets "css_login" -%}
         <link rel="stylesheet" href="{{ ASSET_URL }}">
     {%- endassets %}
@@ -30,12 +30,12 @@
         <div class="card-body login-card-body">
             {% if error %}
                 <div class="alert alert-danger alert-dismissible">
-                    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                     {{ error }}
                 </div>
             {% endif %}
             {% if SETTING.get('ldap_enabled') or SETTING.get('local_db_enabled') %}
-                <form action="" method="post" data-toggle="validator">
+                <form action="{{ url_for('index.login') }}" method="post" data-toggle="validator">
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                     <div class="form-group">
                         <input type="text" class="form-control" placeholder="Username" name="username"

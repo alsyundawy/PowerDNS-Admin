@@ -44,8 +44,8 @@
                             <div class="card-body">
                                 {% if error %}
                                     <div class="alert alert-danger alert-dismissible">
-                                        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">
-                                            &times;
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
                                         </button>
                                         <h4><i class="fa-solid fa-ban"></i> Error!</h4>
                                         {{ error }}
@@ -129,13 +129,13 @@
                                                     <option style="color: red" data-toggle="tooltip"
                                                             title="Associated with: {{ accounts[account_id].name }}"
                                                             value="{{ domain.name }}">
-                                                        {{ domain.name }}
+                                                        {{ domain.name | pretty_domain_name }}
                                                     </option>
                                                 {% endwith %}
                                             {% else %}
                                                 <option {% if account.id and account.id == domain.account_id %}selected{% endif %}
                                                         value="{{ domain.name }}">
-                                                    {{ domain.name }}
+                                                    {{ domain.name | pretty_domain_name }}
                                                 </option>
                                             {% endif %}
                                         {% endfor %}

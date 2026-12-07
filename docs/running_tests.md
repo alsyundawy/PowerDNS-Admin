@@ -2,13 +2,13 @@
 
 #### Unit Tests (Local Virtual Environment)
 
-Run the standalone unit tests with `pytest` (Python max 3.10 recommended):
+Run the standalone unit and API management tests with `pytest` (Python `>= 3.10` recommended):
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-pytest -q tests/unit
+pytest -q tests/unit tests/integration/api/management
 ```
 
 #### Integration Tests (Docker Compose)

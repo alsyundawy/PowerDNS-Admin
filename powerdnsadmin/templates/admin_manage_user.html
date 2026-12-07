@@ -29,10 +29,10 @@
                         <div class="card-header">
                             <h3 class="card-title">Users</h3>
                             <div class="card-tools">
-                                <a href="{{ url_for('admin.edit_user') }}">
-                                    <button type="button" class="btn btn-primary button_add_user" title="Create User">
-                                        <i class="fa-solid fa-plus"></i>&nbsp;Create User
-                                    </button>
+                                <a href="{{ url_for('admin.edit_user') }}"
+                                   class="btn btn-primary button_add_user"
+                                   title="Create User">
+                                    <i class="fa-solid fa-plus"></i>&nbsp;Create User
                                 </a>
                             </div>
                             <!-- /.card-tools -->
@@ -55,7 +55,12 @@
                                 <tbody>
                                 {% for user in users %}
                                     <tr class="odd gradeX">
-                                        <td>{{ user.username }}</td>
+                                        <td>{{ user.username }}
+                                            {% if user.otp_secret_is_legacy %}
+                                                <span class="badge badge-warning"
+                                                      title="Two-factor enrollment uses a legacy-strength secret key">legacy 2FA</span>
+                                            {% endif %}
+                                        </td>
                                         <td>{{ user.firstname }}</td>
                                         <td>{{ user.lastname }}</td>
                                         <td>{{ user.email }}</td>
@@ -91,7 +96,7 @@
                                                             onclick="window.location.href='{{ url_for('admin.edit_user', user_username=user.username) }}'">
                                                         <i class="fa-solid fa-edit"></i>&nbsp;Edit User
                                                     </button>
-                                                    {% if not user.username==current_user.username or (current_user.role.name=='Operator' and user.role.name=='Administrator') %}
+                                                    {% if user.username != current_user.username and not (current_user.role.name == 'Operator' and user.role.name == 'Administrator') %}
                                                         <div class="dropdown-divider"></div>
                                                         <button type="button"
                                                                 class="dropdown-item btn-secondary button_delete"

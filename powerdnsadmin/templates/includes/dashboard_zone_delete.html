@@ -1,0 +1,28 @@
+<div class="modal fade" id="modal_delete_zone" tabindex="-1" role="dialog" aria-labelledby="modal_delete_zone_label"
+     aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="modal_delete_zone_label">Delete Zone</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete zone <strong id="delete_zone_name"></strong>? This action cannot be undone.</p>
+                <div id="delete_zone_error" class="alert alert-danger d-none" role="alert"></div>
+                <input type="hidden" id="delete_zone_domain" value="">
+                <input type="hidden" id="delete_zone_url" value="{{ url_for('domain.remove') }}">
+                <input type="hidden" id="delete_zone_csrf_token" value="{{ csrf_token() }}">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary float-left" data-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-danger" id="button_delete_zone_confirm">
+                    <i class="fa-solid fa-trash"></i>&nbsp;Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

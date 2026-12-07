@@ -98,7 +98,7 @@
                                             name="key_multi_domain">
                                         {% for domain in domains %}
                                             <option {% if key and domain in key.domains %}selected{% endif %}
-                                                    value="{{ domain.name }}">{{ domain.name }}</option>
+                                                    value="{{ domain.name }}">{{ domain.name | pretty_domain_name }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -284,7 +284,7 @@
 
             function redirect_modal() {
                 window.location.href = '{{ url_for('admin.manage_keys') }}';
-                modal.modal('hide');
+                $("#modal_show_key").modal('hide');
             }
         {% endif %}
     </script>
@@ -325,7 +325,7 @@
                     <p></p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary close" data-dismiss="modal" id="button_close_modal">
+                    <button type="button" class="btn btn-secondary close" data-dismiss="modal" id="button_close_warn_footer">
                         Close
                     </button>
                     <button type="button" class="btn btn-primary" id="button_key_confirm_warn">

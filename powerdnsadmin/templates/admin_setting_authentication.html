@@ -43,24 +43,24 @@
                                 <!-- /.overlay-wrapper -->
                                 <div class="alert alert-dismissible alert-success" style="display: none;"
                                      data-bind="visible: saved">
-                                    <button type="button" class="close" aria-hidden="true"
-                                            data-bind="click: saved(false)">×
+                                    <button type="button" class="close" aria-label="Close"
+                                            data-bind="click: saved(false)"><span aria-hidden="true">×</span>
                                     </button>
                                     <h5><i class="icon fas fa-check"></i> Saved!</h5>
                                     These settings have been saved to the database.
                                 </div>
                                 <div class="alert alert-dismissible alert-danger" style="display: none;"
                                      data-bind="visible: save_failed">
-                                    <button type="button" class="close" aria-hidden="true"
-                                            data-bind="click: save_failed(false)">×
+                                    <button type="button" class="close" aria-label="Close"
+                                            data-bind="click: save_failed(false)"><span aria-hidden="true">×</span>
                                     </button>
                                     <h5><i class="icon fas fa-ban"></i> Error!</h5>
                                     These settings could <strong>not</strong> be saved to the database!
                                 </div>
                                 <div class="alert alert-dismissible" style="display: none;"
                                      data-bind="visible: messages().length, class: 'alert alert-dismissible alert-' + messages_class()">
-                                    <button type="button" class="close" aria-hidden="true"
-                                            data-bind="click: messages([])">×
+                                    <button type="button" class="close" aria-label="Close"
+                                            data-bind="click: messages([])"><span aria-hidden="true">×</span>
                                     </button>
                                     <h5><i class="icon fas fa-info"></i> Additional Information</h5>
                                     <ul data-bind="foreach: messages">
@@ -305,7 +305,7 @@
                                                     {% if error %}
                                                         <div class="alert alert-danger alert-dismissible">
                                                             <button type="button" class="close" data-dismiss="alert"
-                                                                    aria-hidden="true">&times;
+                                                                    aria-label="Close"><span aria-hidden="true">&times;</span>
                                                             </button>
                                                             <h4><i class="icon fa fa-ban"></i> Error!</h4>
                                                             {{ error }}
@@ -1246,7 +1246,6 @@
                                                                 endpoint,
                                                                 and with the appropriate rights, as explained in the
                                                                 documentation.</p>
-                                                            <p>
                                                             <ul>
                                                                 <li>Under the Azure Active Directory, select App
                                                                     Registrations, and
@@ -1292,7 +1291,6 @@
                                                                     token with your Tenant ID.
                                                                 </li>
                                                             </ul>
-                                                            </p>
                                                             <p>If <b>AZURE GROUP ACCOUNT SYNC/CREATION</b> is enabled,
                                                                 Accounts will
                                                                 be created automatically based on group membership. If

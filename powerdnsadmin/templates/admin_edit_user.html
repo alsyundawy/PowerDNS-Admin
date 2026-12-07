@@ -44,8 +44,8 @@
                             <div class="card-body">
                                 {% if error %}
                                     <div class="alert alert-danger alert-dismissible">
-                                        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">
-                                            &times;
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
                                         </button>
                                         <h4><i class="fa-solid fa-ban"></i> Error!</h4>
                                         {{ error }}
@@ -84,8 +84,12 @@
                                     <label class="control-label" for="password">Password</label>
                                     <input type="password" class="form-control"
                                            placeholder="Password {% if create %}(Required){% else %}(Leave blank to keep unchanged){% endif %}"
-                                           name="password" id="password">
+                                           name="password" id="password"
+                                           {% if self_password_locked %}disabled{% endif %}>
                                     <span class="form-control-feedback"></span>
+                                    {% if self_password_locked %}
+                                        <span class="help-block">Externally authenticated users cannot set a local password.</span>
+                                    {% endif %}
                                     {% if blank_password %}
                                         <span class="help-block">The password cannot be blank.</span>
                                     {% endif %}
@@ -107,6 +111,14 @@
                                     <h3 class="card-title">Two Factor Authentication</h3>
                                 </div>
                                 <div class="card-body">
+                                    {% if user.otp_secret_is_legacy %}
+                                        <div class="callout callout-warning">
+                                            This user's enrollment uses a legacy-strength secret key. It keeps
+                                            working, but it no longer meets current cryptographic
+                                            recommendations. The user can upgrade it by re-enrolling on their
+                                            profile page; disabling it here also forces a fresh enrollment.
+                                        </div>
+                                    {% endif %}
                                     <p>If two-factor authentication is configured for this user and is causing problems
                                         due to a lost device or
                                         technical issue, it can be disabled here.

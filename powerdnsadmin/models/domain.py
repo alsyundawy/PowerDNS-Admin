@@ -153,7 +153,7 @@ class Domain(db.Model):
                 current_app.logger.exception("Can not delete zone from DB")
 
             # update/add new zone
-            account_cache = {}
+            account_cache: dict[str, int | None] = {}
             for data in jdata:
                 if "account" in data:
                     # if no account is set don't try to query db
@@ -170,7 +170,7 @@ class Domain(db.Model):
                 else:
                     current_app.logger.debug("No 'account' data found in API result - Unsupported PowerDNS version?")
                     account_id = None
-                domain = dict_db_domain.get(data["name"].rstrip("."), None)
+                domain = dict_db_domain.get(data["name"].rstrip("."))
                 if domain:
                     self.update_pdns_admin_domain(domain, account_id, data, do_commit=False)
                 else:
@@ -249,7 +249,7 @@ class Domain(db.Model):
                 verify=Setting().get("verify_ssl_connections"),
                 data=post_data,
             )
-            if "error" in jdata.keys():
+            if "error" in jdata:
                 current_app.logger.error(jdata["error"])
                 if jdata.get("http_code") == 409:
                     return {"status": "error", "msg": "Zone already exists"}
@@ -334,7 +334,7 @@ class Domain(db.Model):
                 verify=Setting().get("verify_ssl_connections"),
                 data=post_data,
             )
-            if "error" in jdata.keys():
+            if "error" in jdata:
                 current_app.logger.error(jdata["error"])
                 return {"status": "error", "msg": jdata["error"]}
             else:
@@ -369,7 +369,7 @@ class Domain(db.Model):
                 verify=Setting().get("verify_ssl_connections"),
                 data=post_data,
             )
-            if "error" in jdata.keys():
+            if "error" in jdata:
                 current_app.logger.error(jdata["error"])
                 return {"status": "error", "msg": jdata["error"]}
             else:
@@ -419,21 +419,19 @@ class Domain(db.Model):
         if re.search("ip6.arpa", reverse_host_address):
             for i in range(1, 32, 1):
                 address = re.search(r"((([a-f0-9]\.){" + str(i) + r"})(?P<ipname>.+6.arpa)\.?)", reverse_host_address)
-                if self.get_id_by_name(address.group("ipname")) is not None:
+                if address and self.get_id_by_name(address.group("ipname")) is not None:
                     c = i
                     break
-            return re.search(r"((([a-f0-9]\.){" + str(c) + r"})(?P<ipname>.+6.arpa)\.?)", reverse_host_address).group(
-                "ipname"
-            )
+            matched = re.search(r"((([a-f0-9]\.){" + str(c) + r"})(?P<ipname>.+6.arpa)\.?)", reverse_host_address)
+            return matched.group("ipname") if matched else None
         else:
             for i in range(1, 4, 1):
                 address = re.search(r"((([0-9]+\.){" + str(i) + r"})(?P<ipname>.+r.arpa)\.?)", reverse_host_address)
-                if self.get_id_by_name(address.group("ipname")) is not None:
+                if address and self.get_id_by_name(address.group("ipname")) is not None:
                     c = i
                     break
-            return re.search(r"((([0-9]+\.){" + str(c) + r"})(?P<ipname>.+r.arpa)\.?)", reverse_host_address).group(
-                "ipname"
-            )
+            matched = re.search(r"((([0-9]+\.){" + str(c) + r"})(?P<ipname>.+r.arpa)\.?)", reverse_host_address)
+            return matched.group("ipname") if matched else None
 
     def delete(self, domain_name):
         """
@@ -641,7 +639,7 @@ class Domain(db.Model):
                     return {"status": "error", "msg": "API-RECTIFY could not be enabled for this zone", "jdata": jdata}
 
                 # Activate DNSSEC
-                post_data = {"keytype": "ksk", "active": True}
+                dnssec_payload = {"keytype": "ksk", "active": True}
                 jdata = utils.fetch_json(
                     urljoin(
                         self.PDNS_STATS_URL,
@@ -652,7 +650,7 @@ class Domain(db.Model):
                     timeout=int(Setting().get("pdns_api_timeout")),
                     method="POST",
                     verify=Setting().get("verify_ssl_connections"),
-                    data=post_data,
+                    data=dnssec_payload,
                 )
                 if "error" in jdata:
                     return {
@@ -765,7 +763,7 @@ class Domain(db.Model):
                 data=post_data,
             )
 
-            if "error" in jdata.keys():
+            if "error" in jdata:
                 current_app.logger.error(jdata["error"])
                 return {"status": "error", "msg": jdata["error"]}
             else:

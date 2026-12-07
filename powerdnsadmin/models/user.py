@@ -1,6 +1,3 @@
-import base64
-import os
-import time
 import traceback
 
 import bcrypt
@@ -21,6 +18,7 @@ from flask_login import AnonymousUserMixin
 from sqlalchemy import func, orm
 from sqlalchemy.exc import IntegrityError
 
+from ..lib.totp import OTP_SECRET_MAX_LENGTH, secret_is_legacy_length, totp_matching_timecode
 from .account_user import AccountUser
 from .base import db
 from .domain_user import DomainUser
@@ -48,7 +46,8 @@ class User(db.Model):
     firstname = db.Column(db.String(64))
     lastname = db.Column(db.String(64))
     email = db.Column(db.String(128))
-    otp_secret = db.Column(db.String(16))
+    otp_secret = db.Column(db.String(OTP_SECRET_MAX_LENGTH))
+    otp_pending_secret = db.Column(db.String(OTP_SECRET_MAX_LENGTH))
     otp_last_used = db.Column(db.BigInteger)
     confirmed = db.Column(db.SmallInteger, nullable=False, default=0)
     role_id = db.Column(db.Integer, db.ForeignKey("role.id"))
@@ -66,6 +65,7 @@ class User(db.Model):
         role_id=None,
         email=None,
         otp_secret=None,
+        otp_pending_secret=None,
         otp_last_used=None,
         confirmed=False,
         reload_info=True,
@@ -79,6 +79,7 @@ class User(db.Model):
         self.role_id = role_id
         self.email = email
         self.otp_secret = otp_secret
+        self.otp_pending_secret = otp_pending_secret
         self.otp_last_used = otp_last_used
         self.confirmed = confirmed
 
@@ -93,6 +94,7 @@ class User(db.Model):
                 self.email = user_info.email
                 self.role_id = user_info.role_id
                 self.otp_secret = user_info.otp_secret
+                self.otp_pending_secret = user_info.otp_pending_secret
                 self.otp_last_used = user_info.otp_last_used
                 self.confirmed = user_info.confirmed
 
@@ -111,10 +113,16 @@ class User(db.Model):
     def __repr__(self):
         return "<User {0}>".format(self.username)
 
-    def get_totp_uri(self):
+    def _totp_uri(self, secret):
         return "otpauth://totp/{0}:{1}?secret={2}&issuer=PowerDNS-Admin".format(
-            Setting().get("site_name"), self.username, self.otp_secret
+            Setting().get("site_name"), self.username, secret
         )
+
+    def get_totp_uri(self):
+        return self._totp_uri(self.otp_secret)
+
+    def get_pending_totp_uri(self):
+        return self._totp_uri(self.otp_pending_secret)
 
     def verify_totp(self, token):
         """Validate a TOTP token and consume its time step.
@@ -124,21 +132,8 @@ class User(db.Model):
         by an attacker who observed it (for example over a shoulder or in a
         proxy log) while it is still inside the validity window.
         """
-        if not self.otp_secret or self.id is None:
-            return False
-
-        totp = pyotp.TOTP(self.otp_secret)
-        current_timecode = int(time.time()) // totp.interval
-
-        matched_timecode = None
-        for offset in (0, -1, 1):
-            candidate_timecode = current_timecode + offset
-            candidate = totp.at(candidate_timecode * totp.interval)
-            if pyotp.utils.strings_equal(str(token), candidate):
-                matched_timecode = candidate_timecode
-                break
-
-        if matched_timecode is None:
+        matched_timecode = totp_matching_timecode(self.otp_secret, token)
+        if self.id is None or matched_timecode is None:
             return False
 
         try:
@@ -157,7 +152,123 @@ class User(db.Model):
             current_app.logger.exception("Cannot record OTP usage for user {0}".format(self.username))
             return False
 
+        if claimed == 1:
+            self.otp_last_used = matched_timecode
         return claimed == 1
+
+    def otp_secret_pending_confirmation(self):
+        """Return whether an unconfirmed secret is waiting to be activated."""
+        return bool(self.otp_pending_secret) and not bool(self.otp_secret)
+
+    @property
+    def otp_secret_is_legacy(self):
+        """Return whether the enrolled active secret is below the strict bit floor."""
+        return secret_is_legacy_length(self.otp_secret)
+
+    def begin_otp_enrollment(self):
+        """Create or return an inactive 160-bit pending secret awaiting verification."""
+        for _attempt in range(2):
+            user = User.query.filter(User.username == self.username).first()
+            if user is None:
+                return None
+            db.session.refresh(user)
+            if user.otp_secret:
+                return None
+            if user.otp_pending_secret:
+                self.otp_pending_secret = user.otp_pending_secret
+                return user.otp_pending_secret
+
+            secret = pyotp.random_base32()
+            claimed = User.query.filter(
+                User.id == user.id,
+                db.or_(User.otp_pending_secret.is_(None), User.otp_pending_secret == ""),
+                db.or_(User.otp_secret.is_(None), User.otp_secret == ""),
+            ).update(
+                {User.otp_pending_secret: secret},
+                synchronize_session=False,
+            )
+            try:
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
+                current_app.logger.exception("Cannot start OTP enrollment for user {0}".format(self.username))
+                return None
+            if claimed == 1:
+                self.otp_pending_secret = secret
+                return secret
+        return None
+
+    def confirm_otp_enrollment(self, token):
+        """Promote ``otp_pending_secret`` to ``otp_secret`` once a code matches."""
+        user = User.query.filter(User.username == self.username).first()
+        if user is None:
+            return False
+        db.session.refresh(user)
+        if user.otp_secret or not user.otp_pending_secret:
+            return False
+
+        pending_secret = user.otp_pending_secret
+        matched_timecode = totp_matching_timecode(pending_secret, token)
+        if matched_timecode is None:
+            return False
+
+        claimed = User.query.filter(
+            User.id == user.id,
+            User.otp_pending_secret == pending_secret,
+            db.or_(User.otp_secret.is_(None), User.otp_secret == ""),
+        ).update(
+            {
+                User.otp_secret: pending_secret,
+                User.otp_pending_secret: None,
+                User.otp_last_used: matched_timecode,
+            },
+            synchronize_session=False,
+        )
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            current_app.logger.exception("Cannot confirm OTP enrollment for user {0}".format(self.username))
+            return False
+        if claimed != 1:
+            return False
+
+        self.otp_secret = pending_secret
+        self.otp_pending_secret = None
+        self.otp_last_used = matched_timecode
+        return True
+
+    def cancel_otp_enrollment(self):
+        """Discard a pending TOTP secret without modifying active MFA."""
+        user = User.query.filter(User.username == self.username).first()
+        if user is None:
+            return False
+        user.otp_pending_secret = None
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            return False
+        self.otp_pending_secret = None
+        return True
+
+    def disable_otp(self):
+        """Disable active MFA and clear any pending secret or replay state."""
+        user = User.query.filter(User.username == self.username).first()
+        if user is None:
+            return False
+        user.otp_secret = ""
+        user.otp_pending_secret = None
+        user.otp_last_used = None
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            return False
+        self.otp_secret = ""
+        self.otp_pending_secret = None
+        self.otp_last_used = None
+        return True
 
     def get_hashed_password(self, plain_text_password=None):
         # Hash a password for the first time
@@ -176,8 +287,9 @@ class User(db.Model):
         return False
 
     def get_user_info_by_id(self):
-        user_info = User.query.get(int(self.id))
-        return user_info
+        if self.id is None:
+            return None
+        return db.session.get(User, int(self.id))
 
     def get_user_info_by_username(self):
         user_info = User.query.filter(User.username == self.username).first()
@@ -499,10 +611,9 @@ class User(db.Model):
         if User.query.count() == 0:
             self.role_id = Role.get_id_by_name("Administrator")
 
-        if hasattr(self, "plain_text_password"):
-            if self.plain_text_password is not None:
-                self.password = self.get_hashed_password(self.plain_text_password)
-        else:
+        if getattr(self, "plain_text_password", None):
+            self.password = self.get_hashed_password(self.plain_text_password)
+        elif not self.password:
             self.password = "*"
 
         if self.password and self.password != "*":
@@ -545,10 +656,9 @@ class User(db.Model):
         user.lastname = self.lastname
         user.email = self.email
 
-        # store new password hash (only if changed)
-        if hasattr(self, "plain_text_password"):
-            if self.plain_text_password is not None:
-                user.password = self.get_hashed_password(self.plain_text_password).decode("utf-8")
+        # store new password hash (only if non-empty password supplied)
+        if getattr(self, "plain_text_password", None):
+            user.password = self.get_hashed_password(self.plain_text_password).decode("utf-8")
 
         db.session.commit()
         return {"status": True, "msg": "User updated successfully"}
@@ -564,9 +674,8 @@ class User(db.Model):
         user.firstname = self.firstname if self.firstname else user.firstname
         user.lastname = self.lastname if self.lastname else user.lastname
 
-        if hasattr(self, "plain_text_password"):
-            if self.plain_text_password is not None:
-                user.password = self.get_hashed_password(self.plain_text_password).decode("utf-8")
+        if getattr(self, "plain_text_password", None):
+            user.password = self.get_hashed_password(self.plain_text_password).decode("utf-8")
 
         if self.email:
             # Can not update to a new email that
@@ -582,14 +691,13 @@ class User(db.Model):
                     user.confirmed = 0
 
         if enable_otp is not None:
-            user.otp_secret = ""
-            # The replay guard is tied to the secret it was recorded for, so
-            # it must be cleared whenever the secret is reset or rotated.
-            user.otp_last_used = None
-
-        if enable_otp:
-            # generate the opt secret key
-            user.otp_secret = base64.b32encode(os.urandom(10)).decode("utf-8")
+            if enable_otp:
+                if not user.otp_secret and not user.otp_pending_secret:
+                    user.otp_pending_secret = pyotp.random_base32()
+            else:
+                user.otp_secret = ""
+                user.otp_pending_secret = None
+                user.otp_last_used = None
 
         try:
             db.session.add(user)
@@ -617,11 +725,8 @@ class User(db.Model):
         return self.get_domain_query().all()
 
     def get_user_domains(self):
-        from ..models.base import db
         from .account import Account
-        from .account_user import AccountUser
         from .domain import Domain
-        from .domain_user import DomainUser
 
         domains = (
             db.session.query(Domain)
@@ -688,7 +793,6 @@ class User(db.Model):
         Get accounts associated with this user
         """
         from .account import Account
-        from .account_user import AccountUser
 
         accounts = []
         query = (
@@ -702,11 +806,17 @@ class User(db.Model):
             accounts.append(q[1])
         return accounts
 
-    def get_qrcode_value(self):
-        img = qrc.make(self.get_totp_uri(), image_factory=qrc_svg.SvgPathImage)
+    def _qrcode_value(self, totp_uri):
+        img = qrc.make(totp_uri, image_factory=qrc_svg.SvgPathImage)
         stream = BytesIO()
         img.save(stream)
         return stream.getvalue()
+
+    def get_qrcode_value(self):
+        return self._qrcode_value(self.get_totp_uri())
+
+    def get_pending_qrcode_value(self):
+        return self._qrcode_value(self.get_pending_totp_uri())
 
     def read_entitlements(self, key):
         """
@@ -788,8 +898,6 @@ def get_correct_entitlements(entitlements):
     """
     Gather a list of valid records from the ldap attribute given
     """
-    from ..models.role import Role
-
     urn_value = Setting().get("urn_value")
     urn_args = [x.lower() for x in urn_value.split(":")]
     result_entitlements = []

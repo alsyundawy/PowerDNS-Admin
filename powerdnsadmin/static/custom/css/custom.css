@@ -106,3 +106,46 @@ div.records > div.dataTables_wrapper table.dataTable {
 .diff-addition::before {
   content: "+";
 }
+
+/* AdminLTE 3.2.0 Dark Mode & Scroll-to-Top Enhancements */
+.dark-mode .text-dark {
+  color: #f8f9fa !important;
+}
+
+.dark-mode .content-header h1,
+.dark-mode .breadcrumb-item.active {
+  color: #e9ecef;
+}
+
+.dark-mode .json-pre {
+  background-color: #2b3035;
+  border-color: #495057;
+  color: #f8f9fa;
+}
+
+.dark-mode .json-key {
+  color: #ff8a80;
+}
+
+.dark-mode .json-value {
+  color: #82b1ff;
+}
+
+.dark-mode .json-string {
+  color: #b9f6ca;
+}
+
+.dark-mode .diff-deletion {
+  background-color: #6b262c;
+}
+
+.dark-mode .diff-addition {
+  background-color: #1f5330;
+}
+
+.back-to-top {
+  bottom: 1.5rem;
+  position: fixed;
+  right: 1.5rem;
+  z-index: 1030;
+}

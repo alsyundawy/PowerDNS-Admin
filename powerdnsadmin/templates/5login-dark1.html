@@ -111,7 +111,7 @@ form{display:block}
       {% endif %}
 
       {% if SETTING.get('ldap_enabled') or SETTING.get('local_db_enabled') %}
-      <form id="loginForm" action="" method="post" novalidate autocomplete="off" accept-charset="UTF-8" aria-describedby="login-desc">
+      <form id="loginForm" action="{{ url_for('index.login') }}" method="post" novalidate autocomplete="off" accept-charset="UTF-8" aria-describedby="login-desc">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <div class="hp-field" aria-hidden="true">
           <label for="hp_name">Do not fill</label>

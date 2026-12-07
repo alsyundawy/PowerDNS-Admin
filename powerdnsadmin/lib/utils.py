@@ -3,6 +3,7 @@ import json
 import logging
 import re
 from collections.abc import Iterable
+from contextlib import suppress
 from urllib.parse import urlparse
 
 import idna
@@ -14,6 +15,7 @@ import requests
 
 _TRUE_STRINGS = frozenset(("y", "yes", "t", "true", "on", "1"))
 _FALSE_STRINGS = frozenset(("n", "no", "f", "false", "off", "0"))
+logger = logging.getLogger(__name__)
 
 
 def strtobool(value):
@@ -86,10 +88,12 @@ def fetch_remote(
         data=data,
         params=params,
     )
-    logging.debug(
-        'Querying remote server "{0}" ({1}) finished with code {2} (took {3}s)'.format(
-            remote_url, method, r.status_code, r.elapsed.total_seconds()
-        )
+    logger.debug(
+        'Querying remote server "%s" (%s) finished with code %s (took %ss)',
+        remote_url,
+        method,
+        r.status_code,
+        r.elapsed.total_seconds(),
     )
     try:
         if r.status_code not in (200, 201, 204, 400, 409, 422):
@@ -133,7 +137,7 @@ def fetch_json(remote_url, method="GET", data=None, params=None, headers=None, t
         data = json.loads(r.content.decode("utf-8"))
     except UnicodeDecodeError:
         # If the decoding fails, switch to slower but probably working .json()
-        logging.warning("UTF-8 content.decode failed, switching to slower .json method")
+        logger.warning("UTF-8 content.decode failed, switching to slower .json method")
         data = r.json()
     except Exception as e:
         raise RuntimeError("Error while loading JSON data from {0}".format(remote_url)) from e
@@ -255,16 +259,16 @@ def ensure_list(value):
 
 
 def pretty_domain_name(domain_name):
-    if domain_name.endswith(".xn--"):
-        try:
-            # Decode the domain name using the idna library
-            domain_name = idna.decode(domain_name)
-        except Exception as e:
-            # If the decoding fails, raise an exception with more information
-            raise ValueError("Cannot decode IDN zone: {}".format(e)) from e
+    """Decode IDN labels for display, preserving DNS-specific labels and trailing dots."""
+    if not domain_name:
+        return domain_name
 
-    # Return the "pretty" version of the zone name
-    return domain_name
+    labels = domain_name.split(".")
+    for index, label in enumerate(labels):
+        if label.lower().startswith("xn--"):
+            with suppress(idna.IDNAError):
+                labels[index] = idna.decode(label)
+    return ".".join(labels)
 
 
 def to_idna(value, action):

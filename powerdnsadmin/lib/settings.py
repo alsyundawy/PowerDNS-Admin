@@ -200,6 +200,7 @@ class AppSettings(object):
             "AAAA": True,
             "AFSDB": False,
             "ALIAS": False,
+            "APL": False,
             "CAA": True,
             "CERT": False,
             "CDNSKEY": False,
@@ -209,6 +210,7 @@ class AppSettings(object):
             "DNAME": False,
             "DS": False,
             "HINFO": False,
+            "HTTPS": False,
             "KEY": False,
             "LOC": True,
             "LUA": False,
@@ -226,6 +228,7 @@ class AppSettings(object):
             "SPF": True,
             "SSHFP": False,
             "SRV": True,
+            "SVCB": False,
             "TKEY": False,
             "TSIG": False,
             "TLSA": False,
@@ -238,6 +241,7 @@ class AppSettings(object):
             "AAAA": False,
             "AFSDB": False,
             "ALIAS": False,
+            "APL": False,
             "CAA": False,
             "CERT": False,
             "CDNSKEY": False,
@@ -247,6 +251,7 @@ class AppSettings(object):
             "DNAME": False,
             "DS": False,
             "HINFO": False,
+            "HTTPS": False,
             "KEY": False,
             "LOC": True,
             "LUA": False,
@@ -264,6 +269,7 @@ class AppSettings(object):
             "SPF": False,
             "SSHFP": False,
             "SRV": False,
+            "SVCB": False,
             "TKEY": False,
             "TSIG": False,
             "TLSA": False,
@@ -579,10 +585,7 @@ class AppSettings(object):
 
         # Handle boolean values
         if var_type is bool and isinstance(value, str):
-            if value.lower() in ["true", "1"] or value is True:
-                return True
-            else:
-                return False
+            return value.lower() in ["true", "1"]
 
         # Handle float values
         if var_type is float:
@@ -592,7 +595,7 @@ class AppSettings(object):
         if var_type is int:
             return int(value)
 
-        if (var_type is dict or var_type is list) and isinstance(value, str) and len(value) > 0:
+        if var_type in (dict, list) and isinstance(value, str) and len(value) > 0:
             return AppSettings._parse_json_value(name, value)
 
         if var_type is str:
@@ -603,8 +606,6 @@ class AppSettings(object):
     @staticmethod
     def load_environment(app):
         """Load app settings from environment variables when defined."""
-        import os
-
         for var_name, _default_value in AppSettings.defaults.items():
             env_name = var_name.upper()
             current_value = None
@@ -614,7 +615,7 @@ class AppSettings(object):
                     raise AttributeError(
                         "Both {} and {} are set but are exclusive.".format(env_name, env_name + "_FILE")
                     )
-                with open(os.environ[env_name + "_FILE"]) as f:
+                with open(os.environ[env_name + "_FILE"], "r", encoding="utf-8") as f:
                     current_value = f.read()
 
             elif env_name in os.environ:

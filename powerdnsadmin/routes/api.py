@@ -2,7 +2,7 @@ import json
 import secrets
 import string
 from base64 import b64encode
-from urllib.parse import urljoin
+from urllib.parse import quote, urljoin
 
 from flask import Blueprint, abort, current_app, g, jsonify, make_response, request
 
@@ -25,6 +25,7 @@ from ..decorators import (
     is_json,
 )
 from ..lib import helper, utils
+from ..lib.totp import secret_meets_enrollment_policy
 from ..lib.errors import (
     AccountCreateDuplicate,
     AccountCreateFail,
@@ -54,6 +55,7 @@ from ..lib.schema import (
     UserDetailedSchema,
     UserSchema,
 )
+from ..lib.apikey_authorization import apikey_administration_error, is_exact_role_name
 from ..lib.user_authorization import user_update_authorization_error
 from ..models import (
     Account,
@@ -121,12 +123,11 @@ def get_user_apikeys(domain_name=None):
     info = []
     apikey_query = (
         db.session.query(ApiKey)
-        .join(Domain)
+        .join(ApiKey.domains)
         .outerjoin(DomainUser, Domain.id == DomainUser.domain_id)
         .outerjoin(Account, Domain.account_id == Account.id)
         .outerjoin(AccountUser, Account.id == AccountUser.account_id)
-        .filter(db.or_(DomainUser.user_id == User.id, AccountUser.user_id == User.id))
-        .filter(User.id == current_user.id)
+        .filter(db.or_(DomainUser.user_id == current_user.id, AccountUser.user_id == current_user.id))
     )
 
     if domain_name:
@@ -148,7 +149,7 @@ def get_role_id(role_name, role_id=None):
     if role_id:
         if role_name:
             role = Role.query.filter(Role.name == role_name).first()
-            if not role or role.id != role_id:
+            if not role or role.name != role_name or role.id != role_id:
                 role_id = None
         else:
             role = Role.query.filter(Role.id == role_id).first()
@@ -156,32 +157,32 @@ def get_role_id(role_name, role_id=None):
                 role_id = None
     else:
         role = Role.query.filter(Role.name == role_name).first()
-        role_id = role.id if role else None
+        role_id = role.id if role and role.name == role_name else None
     return role_id
 
 
 @api_bp.errorhandler(400)
-def handle_400(err):
+def handle_400(_err):
     return jsonify({"msg": "Bad Request"}), 400
 
 
 @api_bp.errorhandler(401)
-def handle_401(err):
+def handle_401(_err):
     return jsonify({"msg": "Unauthorized"}), 401
 
 
 @api_bp.errorhandler(404)
-def handle_404(err):
+def handle_404(_err):
     return jsonify({"msg": "Not Found"}), 404
 
 
 @api_bp.errorhandler(409)
-def handle_409(err):
+def handle_409(_err):
     return jsonify({"msg": "Conflict"}), 409
 
 
 @api_bp.errorhandler(500)
-def handle_500(err):
+def handle_500(_err):
     return jsonify({"msg": "Internal Server Error"}), 500
 
 
@@ -316,7 +317,7 @@ def api_login_list_zones():
     return jsonify(domain_schema.dump(domain_obj_list)), 200
 
 
-@api_bp.route("/pdnsadmin/zones/<string:domain_name>", methods=["DELETE"])
+@api_bp.route("/pdnsadmin/zones/<path:domain_name>", methods=["DELETE"])
 @api_basic_auth
 @api_can_remove_domain
 @csrf.exempt
@@ -326,7 +327,7 @@ def api_login_delete_zone(domain_name):
     pdns_version = Setting().get("pdns_version")
     api_uri_with_prefix = utils.pdns_api_extended_uri(pdns_version)
     api_full_uri = api_uri_with_prefix + "/servers/localhost/zones"
-    api_full_uri += "/" + domain_name
+    api_full_uri += "/" + quote(domain_name, safe="")
     headers = {}
     headers["X-API-Key"] = pdns_api_key
 
@@ -357,14 +358,12 @@ def api_login_delete_zone(domain_name):
         current_app.logger.debug("Request to powerdns API successful")
 
         domain = Domain()
-        domain_id = domain.get_id_by_name(domain_name)
         domain.update()
 
         history = History(
             msg="Delete zone {0}".format(utils.pretty_domain_name(domain_name)),
             detail="",
             created_by=current_user.username,
-            domain_id=domain_id,
         )
         history.add()
 
@@ -387,7 +386,8 @@ def api_generate_apikey():
     domain_obj_list = []
     account_obj_list = []
 
-    abort(400) if "role" not in data else None
+    if not isinstance(data, dict) or "role" not in data:
+        abort(400)
 
     if "domains" not in data:
         domains = []
@@ -403,14 +403,25 @@ def api_generate_apikey():
     else:
         accounts = [a["name"] if isinstance(a, dict) else a for a in data["accounts"]]
 
-    description = data["description"] if "description" in data else None
+    description = data.get("description")
 
     if isinstance(data["role"], str):
         role_name = data["role"]
-    elif isinstance(data["role"], dict) and "name" in data["role"].keys():
+    elif isinstance(data["role"], dict) and "name" in data["role"]:
         role_name = data["role"]["name"]
     else:
         abort(400)
+
+    if not is_exact_role_name(role_name):
+        abort(400)
+
+    authorization_error = apikey_administration_error(
+        current_user,
+        requested_role_name=role_name,
+        create=True,
+    )
+    if authorization_error:
+        raise NotEnoughPrivileges(message=authorization_error)
 
     if role_name == "User" and len(domains) == 0 and len(accounts) == 0:
         current_app.logger.error("Apikey with User role must have zones or accounts")
@@ -516,16 +527,16 @@ def api_get_apikeys(domain_name):
 @api_bp.route("/pdnsadmin/apikeys/<int:apikey_id>", methods=["GET"])
 @api_basic_auth
 def api_get_apikey(apikey_id):
-    apikey = ApiKey.query.get(apikey_id)
-
-    if not apikey:
-        abort(404)
+    apikey = db.session.get(ApiKey, apikey_id)
 
     current_app.logger.debug(current_user.role.name)
 
     if current_user.role.name not in ["Administrator", "Operator"]:
-        if apikey_id not in [a.id for a in get_user_apikeys()]:
+        if not apikey or apikey_id not in [a.id for a in get_user_apikeys()]:
             raise DomainAccessForbidden()
+
+    if not apikey:
+        abort(404)
 
     return jsonify(apikey_single_schema.dump(apikey)), 200
 
@@ -534,12 +545,16 @@ def api_get_apikey(apikey_id):
 @api_basic_auth
 @csrf.exempt
 def api_delete_apikey(apikey_id):
-    apikey = ApiKey.query.get(apikey_id)
+    apikey = db.session.get(ApiKey, apikey_id)
 
     if not apikey:
         abort(404)
 
     current_app.logger.debug(current_user.role.name)
+
+    authorization_error = apikey_administration_error(current_user, apikey=apikey)
+    if authorization_error:
+        raise NotEnoughPrivileges(message=authorization_error)
 
     if current_user.role.name not in ["Administrator", "Operator"]:
         apikeys = get_user_apikeys()
@@ -580,26 +595,37 @@ def api_update_apikey(apikey_id):
     domain_obj_list = None
     account_obj_list = None
 
-    apikey = ApiKey.query.get(apikey_id)
+    apikey = db.session.get(ApiKey, apikey_id)
 
     if not apikey:
         abort(404)
 
     data = request.get_json()
-    description = data["description"] if "description" in data else None
+    description = data.get("description")
 
     if "role" in data:
         if isinstance(data["role"], str):
             role_name = data["role"]
-        elif isinstance(data["role"], dict) and "name" in data["role"].keys():
+        elif isinstance(data["role"], dict) and "name" in data["role"]:
             role_name = data["role"]["name"]
         else:
+            abort(400)
+
+        if not is_exact_role_name(role_name):
             abort(400)
 
         target_role = role_name
     else:
         role_name = None
         target_role = apikey.role.name
+
+    authorization_error = apikey_administration_error(
+        current_user,
+        apikey=apikey,
+        requested_role_name=role_name,
+    )
+    if authorization_error:
+        raise NotEnoughPrivileges(message=authorization_error)
 
     if "domains" not in data:
         domains = None
@@ -783,6 +809,9 @@ def api_create_user():
     )
     if authorization_error:
         raise NotEnoughPrivileges(message=authorization_error)
+    if otp_secret and not secret_meets_enrollment_policy(otp_secret):
+        current_app.logger.debug("Rejecting a two-factor secret below the enrollment policy")
+        abort(400)
 
     user = User(
         username=username,
@@ -829,7 +858,7 @@ def api_update_user(user_id):
     role_name = data["role_name"] if "role_name" in data else None
     role_id = data["role_id"] if "role_id" in data else None
 
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         current_app.logger.debug("User not found for id {}".format(user_id))
         abort(404)
@@ -850,13 +879,27 @@ def api_update_user(user_id):
     )
     if authorization_error:
         raise NotEnoughPrivileges(message=authorization_error)
+    if otp_secret and not secret_meets_enrollment_policy(otp_secret):
+        current_app.logger.debug("Rejecting a two-factor secret below the enrollment policy")
+        abort(400)
+
+    password_change_requested = password is not None or plain_text_password is not None
+    if (
+        password_change_requested
+        and user.id == current_user.id
+        and getattr(g, "basic_auth_method", None) != "LOCAL"
+    ):
+        raise NotEnoughPrivileges(message="Externally authenticated users cannot set a local password")
 
     if username and username != user.username:
         current_app.logger.error("Cannot change username for {}".format(user.username))
         abort(400)
     if password is not None:
         user.password = password
-    user.plain_text_password = plain_text_password or ""
+    if plain_text_password is not None:
+        user.plain_text_password = plain_text_password or None
+    elif hasattr(user, "plain_text_password"):
+        user.plain_text_password = None
     if firstname is not None:
         user.firstname = firstname
     if lastname is not None:
@@ -864,7 +907,11 @@ def api_update_user(user_id):
     if email is not None:
         user.email = email
     if otp_secret is not None:
+        if otp_secret and not secret_meets_enrollment_policy(otp_secret):
+            current_app.logger.debug("Rejecting a two-factor secret below the enrollment policy")
+            abort(400)
         user.otp_secret = otp_secret
+        user.otp_pending_secret = None
         user.otp_last_used = None
     if confirmed is not None:
         user.confirmed = confirmed
@@ -895,7 +942,7 @@ def api_update_user(user_id):
 @api_role_can("delete users")
 @csrf.exempt
 def api_delete_user(user_id):
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         current_app.logger.debug("User not found for id {}".format(user_id))
         abort(404)
@@ -993,7 +1040,7 @@ def api_update_account(account_id):
     contact = data["contact"] if "contact" in data else None
     mail = data["mail"] if "mail" in data else None
 
-    account = Account.query.get(account_id)
+    account = db.session.get(Account, account_id)
 
     if not account:
         abort(404)
@@ -1057,7 +1104,7 @@ def api_delete_account(account_id):
 @api_basic_auth
 @api_role_can("list account users")
 def api_list_account_users(account_id):
-    account = Account.query.get(account_id)
+    account = db.session.get(Account, account_id)
     if not account:
         abort(404)
     user_list = User.query.join(AccountUser).filter(AccountUser.account_id == account_id).all()
@@ -1070,10 +1117,10 @@ def api_list_account_users(account_id):
 @api_role_can("add user to account")
 @csrf.exempt
 def api_add_account_user(account_id, user_id):
-    account = Account.query.get(account_id)
+    account = db.session.get(Account, account_id)
     if not account:
         abort(404)
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         abort(404)
     if not account.add_user(user):
@@ -1092,10 +1139,10 @@ def api_add_account_user(account_id, user_id):
 @api_role_can("remove user from account")
 @csrf.exempt
 def api_remove_account_user(account_id, user_id):
-    account = Account.query.get(account_id)
+    account = db.session.get(Account, account_id)
     if not account:
         abort(404)
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         abort(404)
     user_list = (

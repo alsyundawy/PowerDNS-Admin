@@ -3,6 +3,7 @@ from .base import db
 
 class AccountUser(db.Model):
     __tablename__ = "account_user"
+    __table_args__ = (db.Index("ix_account_user_user_account", "user_id", "account_id"),)
     id = db.Column(db.Integer, primary_key=True)
     account_id = db.Column(db.Integer, db.ForeignKey("account.id"), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)

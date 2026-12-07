@@ -114,22 +114,19 @@ def domain(domain_name):
 
                 # Create the list of records in format that
                 # PDA jinja2 template can understand.
-                index = 0
-                for record in r["records"]:
-                    if len(r["comments"]) > index:
-                        c = r["comments"][index]["content"]
-                    else:
-                        c = ""
+                comments = r.get("comments") or []
+                for index, record in enumerate(r.get("records") or []):
+                    comment_entry = comments[index] if index < len(comments) and isinstance(comments[index], dict) else None
+                    c = comment_entry.get("content", "") if comment_entry else ""
                     record_entry = RecordEntry(
                         name=r_name,
                         type=r["type"],
-                        status="Disabled" if record["disabled"] else "Active",
+                        status="Disabled" if record.get("disabled") else "Active",
                         ttl=r["ttl"],
                         data=record["content"],
                         comment=c,
                         is_allowed_edit=True,
                     )
-                    index += 1
                     records.append(record_entry)
     else:
         # Unsupported version
@@ -175,14 +172,22 @@ def remove():
         )
 
     if request.method == "POST":
+        wants_json = request.is_json or request.accept_mimetypes.best == "application/json"
+        json_payload = request.get_json(silent=True) or {}
         # TODO Change name from 'domainid' to something else, its confusing
-        domain_name = request.form["domainid"]
+        domain_name = request.form.get("domainid") or json_payload.get("domainid")
+        if not domain_name:
+            if wants_json:
+                return jsonify({"status": "error", "msg": "No zone selected."}), 400
+            abort(400)
 
         # Get domain from Database, might be None
         domain = Domain.query.filter(Domain.name == domain_name).first()
 
         # Check if the domain is in domains before removal
-        if domain not in domains:
+        if domain is None or domain not in domains:
+            if wants_json:
+                return jsonify({"status": "error", "msg": "You do not have permission to delete this zone."}), 403
             abort(403)
 
         # Delete
@@ -190,6 +195,8 @@ def remove():
         result = d.delete(domain_name)
 
         if result["status"] == "error":
+            if wants_json:
+                return jsonify({"status": "error", "msg": result.get("msg", "Could not delete the zone.")}), 500
             abort(500)
 
         history = History(
@@ -197,6 +204,8 @@ def remove():
         )
         history.add()
 
+        if wants_json:
+            return jsonify({"status": "ok", "msg": "Zone deleted successfully."}), 200
         return redirect(url_for("dashboard.dashboard"))
 
     else:
@@ -244,9 +253,7 @@ def changelog(domain_name):
     return render_template("domain_changelog.html", domain=domain, allHistoryChanges=changes_set)
 
 
-"""
-Returns a changelog for a specific pair of (record_name, record_type)
-"""
+# Return a changelog for a specific pair of (record_name, record_type)
 
 
 @domain_bp.route("/<path:domain_name>/changelog/<path:record_name>/<string:record_type>", methods=["GET"])
@@ -339,13 +346,12 @@ def add():
                 current_app.logger.exception("Cannot encode the zone name {}".format(domain_name))
                 return render_template("errors/400.html", msg="Please enter a valid zone name"), 400
 
+            domain_master_ips = []
             if domain_type == "slave":
                 if request.form.getlist("domain_master_address"):
                     domain_master_string = request.form.getlist("domain_master_address")[0]
                     domain_master_string = domain_master_string.replace(" ", "")
                     domain_master_ips = domain_master_string.split(",")
-            else:
-                domain_master_ips = []
 
             account_name = Account().get_name_by_id(account_id)
 
@@ -684,12 +690,17 @@ def record_update(domain_name):
     This route is used for zone work as Slave Zone only
     Pulling the records update from its Master
     """
-    try:
-        jdata = request.json
+    # Authorization above applies to the URL zone, never a body-supplied zone.
+    if request.data:
+        jdata = request.get_json(silent=True)
+        if not isinstance(jdata, dict):
+            abort(400)
+        if "domain" in jdata and jdata["domain"] != domain_name:
+            abort(403)
 
-        req_domain_name = jdata.get("domain", domain_name) if jdata else domain_name
+    try:
         d = Domain()
-        result = d.update_from_master(req_domain_name)
+        result = d.update_from_master(domain_name)
         if result["status"] == "ok":
             return make_response(jsonify({"status": "ok", "msg": result["msg"]}), 200)
         else:

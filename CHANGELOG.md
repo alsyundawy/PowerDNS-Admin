@@ -5,6 +5,42 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## 🚀 [0.4.6-alsyundawy] — 2026-12-07
+
+> Framework and SQLAlchemy 2.0 stack upgrade (`Flask 3.1.3`, `Flask-SQLAlchemy 3.1.1`, `Flask-Migrate 4.1.0`, `Flask-Session 0.8.0`, `SQLAlchemy 2.0.59`, `jsonschema 4.26.0`, `itsdangerous 2.2.0`), full AdminLTE `3.2.0` UI suite (Dark Mode, Appearance Customizer, Sidebar/Navbar Search, Toasts, CardWidgets), database schema & security hardening (160-bit TOTP staged enrollment, `History.domain_id` `ON DELETE SET NULL` + composite indexes, `APL`/`HTTPS`/`SVCB` records, `/healthcheck`, Remove Zone modal), and recursive 38-pillar audit across Python, Jinja2, JS/CSS, Shell, YAML, and Dockerfiles.
+
+### ✨ Stack Modernization & AdminLTE 3.2.0 UI
+
+- **Core Python Dependency Upgrade** (`requirements.txt`, `pyproject.toml`, `tests/unit/test_stack_and_adminlte.py`)
+  - Upgraded to `Flask==3.1.3`, `Flask-Migrate==4.1.0`, `Flask-SQLAlchemy==3.1.1`, `Flask-Session==0.8.0`, `SQLAlchemy==2.0.59`, `jsonschema[format-nongpl]==4.26.0`, and `itsdangerous==2.2.0` while preserving Python `>= 3.10` (`alpine:3.17`) compatibility through Python `3.14`.
+  - Replaced legacy `.query.get(...)` calls with SQLAlchemy 2.0 `db.session.get(...)` across models and routes, replaced deprecated `datetime.utcnow` model defaults with `_naive_utcnow()` in `powerdnsadmin/models/history.py`, and renamed the internal Flask-Session model to `_SessionModel` in `powerdnsadmin/__init__.py`.
+- **Full AdminLTE `3.2.0` + Bootstrap `4.6.2` UI Features** (`package.json`, `yarn.lock`, `docker/Dockerfile`, `powerdnsadmin/assets.py`)
+  - Synchronized `admin-lte@^3.2.0` (`3.2.0` in `yarn.lock`) and updated `docker/Dockerfile` to copy `/tmp/static/custom` into the runtime image.
+  - Added navbar tools, sidebar search, and appearance control sidebar (`includes/adminlte_navbar_tools.html`, `includes/adminlte_sidebar_search.html`, `includes/adminlte_control_sidebar.html`, `static/custom/js/adminlte-features.js`, `static/custom/css/custom.css`) with persistent Dark Mode, layout toggles, color skins, `window.pdaToast`, CardWidget collapse/maximize, preloader guard, scroll-to-top, and Maintenance status badge.
+  - Added safe asynchronous **Remove Zone** confirmation modal (`includes/dashboard_zone_delete.html`, `static/custom/js/dashboard-zone-delete.js`).
+
+### 🚀 Security, DNS & Database Enhancements
+
+- **Staged 160-bit TOTP Enrollment & Security Hardening** (`powerdnsadmin/lib/totp.py`, `powerdnsadmin/models/user.py`)
+  - Introduced `otp_pending_secret` (`f6e5d4c3b2a1_add_otp_pending_secret.py`), widened `user.otp_secret` to `VARCHAR(64)` (`e5f6a7b8c9d0_widen_user_otp_secret.py`), enforced a strict `>= 112`-bit floor for new TOTP enrollments while retaining `LegacyTOTP` verification for existing 80-bit secrets, and extracted authorization/schema helpers (`apikey_authorization.py`, `user_authorization.py`, `schema.py`, `services/base.py`).
+  - Added unauthenticated `GET /healthcheck` endpoint (`powerdnsadmin/routes/index.py`) and opt-in `APL`, `HTTPS`, and `SVCB` DNS record support (`AppSettings.defaults`, zone/template editors).
+- **Database Integrity & Indexing Migration** (`e3f4a5b6c7d8_set_null_history_domain_on_delete.py`)
+  - Recreated `history.domain_id` FK with `ondelete="SET NULL"` (cleaning dangling rows pre-alter across SQLite/MySQL/PostgreSQL) and added composite indexes on `history`, `domain_user`, `account_user`, and `domain_setting`.
+  - Added `powerdnsadmin/lib/history.py` normalization helpers handling null comments and missing/null `disabled` flags safely.
+
+### 🐛 38-Pillar Audit, Bug Fixes & Quality Compliance
+
+- **Backend Security & Stability Fixes**
+  - Fixed potential `UnboundLocalError` on `domain_master_ips` in `powerdnsadmin/routes/domain.py`.
+  - Replaced unsafe `yaml.load(..., Loader)` with `yaml.safe_load(...)` (CWE-502) in `powerdnsadmin/lib/validators.py` and `powerdnsadmin/routes/index.py`.
+  - Added backend request timeouts in `powerdnsadmin/lib/helper.py`, converted `saml.py` file reads to UTF-8 context managers (`_read_text_file`) with `None` IdP guards, fixed list mutation during iteration in `powerdnsadmin/routes/admin.py`, guarded missing/non-dict JSON payloads in `powerdnsadmin/routes/api.py`, fixed `get_reverse_domain_name` regex `None` guards in `powerdnsadmin/models/domain.py`, and fixed boolean env parsing for `SERVER_EXTERNAL_SSL` in `powerdnsadmin/default_config.py`.
+- **Frontend Templates, JavaScript & Formatting Fixes**
+  - Fixed unclosed `<div>` hierarchy and raw `<td>` structure in `admin_history.html`, `admin_history_table.html`, `domain_setting.html`, and `1register.html`; fixed duplicate element IDs in `domain_setting.html`, `admin_edit_key.html`, and `admin_global_search.html`; fixed invalid nested `<button>` inside `<a>` elements, `aria-hidden` focusable modal buttons, missing `type="button"` attributes, orphan conditional comment/duplicate CSRF input in `resend_confirmation_email.html`, and undefined `data` reference in `admin_history.html` JS.
+  - Escaped dynamic HTML strings, eliminated duplicate `var` declarations, added safe JSON error parsing in `powerdnsadmin/static/custom/js/custom.js`, and consolidated selectors/pre-init jQuery guards in `adminlte-features.js`.
+  - Aligned shell script formatting (`shfmt`), Prettier formatting for custom JS/CSS, updated release metadata (`VERSION`, `pyproject.toml`, `package.json`), and rebuilt documentation across `README.md`, `CHANGELOG.md`, `docnote/changelog.md`, and `docs/`.
+
+---
+
 ## 🚀 [0.4.5-alsyundawy] — 2026-12-07
 
 > Production CI/CD recovery (Docker Build, MegaLinter v10, Super-Linter v9, Jekyll GitHub Pages, Lock Threads, latest GitHub Actions), complete Flake8/Ruff/Hadolint/Markdownlint zero-error compliance, strict platform runtime anchoring (Python max 3.10, Node.js 22 LTS, Debian 11 / Ubuntu 22.04), and full CodeQL Python & JS security remediation (0 open alerts).

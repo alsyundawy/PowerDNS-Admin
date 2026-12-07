@@ -69,7 +69,15 @@ def forward_request():
     if parsed_target.scheme != base_parsed.scheme or parsed_target.netloc != base_parsed.netloc:
         return _build_error_backend_response("invalid request target", 400)
 
-    resp = requests.request(request.method, url, headers=headers, verify=verify, json=data)
+    timeout_setting = Setting().get("pdns_api_timeout")
+    try:
+        request_timeout = int(timeout_setting) if timeout_setting else 10
+    except (TypeError, ValueError):
+        request_timeout = 10
+
+    resp = requests.request(
+        request.method, url, headers=headers, verify=verify, json=data, timeout=request_timeout
+    )
 
     return resp
 

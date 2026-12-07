@@ -24,10 +24,10 @@
   resolved "https://registry.npmjs.org/@types/sizzle/-/sizzle-2.3.9.tgz"
   integrity sha512-xzLEyKB50yqCUPUJkIsrVvoWNfFUbIZI+RspLWt8u+tIW/BetMBZtgV2LY/2o+tYH8dRvQ+eoPf3NdhQCcLE2w==
 
-admin-lte@^4.10.0:
-  version "4.10.0"
-  resolved "https://registry.yarnpkg.com/admin-lte/-/admin-lte-4.10.0.tgz#e17007460a6a94d2870e2d9bd67bd133c71263f8"
-  integrity sha512-CIJrStDk3l7d3md9qQWaV1OiIzk3tOUXryAdsWIt5nKex8VO7CL2xAYzMg5X5rjpJ2XcWerkltJT0hlGd1wx3w==
+admin-lte@^3.2.0:
+  version "3.2.0"
+  resolved "https://registry.npmjs.org/admin-lte/-/admin-lte-3.2.0.tgz"
+  integrity sha512-IDUfoU8jo9DVlB59lDEASAJXTesAEXDZ68DOHI3qg93r5ehVTkMl2x0ixgIyff8NiHeNYXpcOZh3tr6oGbvu9g==
 
 bootstrap-datepicker@^1.10.0:
   version "1.10.0"

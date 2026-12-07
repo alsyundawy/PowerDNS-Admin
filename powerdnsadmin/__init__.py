@@ -76,11 +76,12 @@ def create_app(config=None):
             import flask_session.sqlalchemy.sqlalchemy as fss_sqla
 
             def safe_create_session_model(db, table_name, schema=None, bind_key=None, sequence=None):
+                del sequence
                 table_args = {"extend_existing": True}
                 if schema:
                     table_args["schema"] = schema
 
-                class Session(db.Model):
+                class _SessionModel(db.Model):
                     __tablename__ = table_name
                     __table_args__ = table_args
                     __bind_key__ = bind_key
@@ -95,7 +96,7 @@ def create_app(config=None):
                         self.data = data
                         self.expiry = expiry
 
-                return Session
+                return _SessionModel
 
             fss_sqla.create_session_model = safe_create_session_model  # type: ignore
         except (ImportError, AttributeError):

@@ -46,6 +46,7 @@ class UserSchema(Schema):
     lastname = fields.String()
     email = fields.String()
     role = fields.Embed(schema=RoleSchema)
+    otp_secret_is_legacy = fields.Boolean()
 
 
 class UserDetailedSchema(Schema):
@@ -55,6 +56,7 @@ class UserDetailedSchema(Schema):
     lastname = fields.String()
     email = fields.String()
     role = fields.Embed(schema=RoleSchema)
+    otp_secret_is_legacy = fields.Boolean()
     accounts = fields.Embed(schema=AccountSummarySchema, many=True)
 
 
