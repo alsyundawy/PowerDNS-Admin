@@ -1,7 +1,7 @@
 ---
 
 **WARNING**
-This just uses the development server for testing purposes. For production environments you should probably go with a more robust solution, like [gunicorn](web-server/Running-PowerDNS-Admin-with-Systemd,-Gunicorn--and--Nginx.md) or a WSGI server.
+This just uses the development server for testing purposes. For production environments you should probably go with a more robust solution, like [gunicorn](../web-server/Running-PowerDNS-Admin-with-Systemd-Gunicorn-and-Nginx.md) or a WSGI server.
 
 ---
 
@@ -25,7 +25,7 @@ Create new systemd service file:
 
 General example:
 
-```
+```ini
 [Unit]
 Description=PowerDNS-Admin
 After=network.target
@@ -44,7 +44,7 @@ WantedBy=multi-user.target
 
 Debian example:
 
-```
+```ini
 [Unit]
 Description=PowerDNS-Admin
 After=network.target

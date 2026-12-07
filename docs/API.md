@@ -2,7 +2,7 @@
 
 #### Getting started with docker
 
-1. Run docker image docker-compose up, go to UI http://localhost:9191, at http://localhost:9191/swagger is swagger API specification
+1. Run docker image `docker-compose up`, go to UI <http://localhost:9191>, and view the Swagger API specification at <http://localhost:9191/swagger>.
 2. Click to register user, type e.g. user: admin and password: admin
 3. Login to UI in settings enable allow domain creation for users, now you can create and manage domains with admin account and also ordinary users
 4. Click on the API Keys menu then click on teh "Add Key" button to add a new Administrator Key

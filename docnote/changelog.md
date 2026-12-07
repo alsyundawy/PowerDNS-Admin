@@ -4,38 +4,38 @@ Dokumen ini memuat catatan teknis perbaikan, peningkatan keamanan, perubahan UI/
 
 ---
 
-## 🚀 Version 0.4.5-alsyundawy (2026-11-23)
+## 🚀 Version 0.4.5-alsyundawy (2026-12-07)
 
-> Pemulihan dan stabilisasi total pipeline CI/CD GitHub Actions (Docker Build, MegaLinter v9, Super-Linter, Jekyll GitHub Pages), eliminasi tuntas seluruh pelanggaran linter Flake8 (zero-error compliance) di seluruh codebase Python, kepatuhan batas runtime ketat (Python max 3.10, Node.js 22 LTS, Debian 11 Bullseye & Ubuntu 22.04 Jammy), serta remediasi CodeQL scanning.
+> Pemulihan total pipeline CI/CD GitHub Actions (Docker Build, MegaLinter v9, Super-Linter v9, Jekyll GitHub Pages, Lock Threads), kepatuhan nol-error Flake8/Ruff/Hadolint/Markdownlint di seluruh codebase, penguncian batas runtime ketat (Python max 3.10, Node.js 22 LTS, Debian 11 Bullseye & Ubuntu 22.04 Jammy), serta remediasi tuntas seluruh alert keamanan CodeQL Python & JS (0 open alerts).
 
 ### 🔒 Pengerasan Keamanan & Remediasi CodeQL Scanning
 
 1. **Pencegahan LDAP Injection (CodeQL Alert #69 — CWE-90)** (`powerdnsadmin/models/user.py`, `powerdnsadmin/routes/user.py`)
    - Menghilangkan jalur fallback karakter kustom pada `read_entitlements`, `is_validate` (pencarian grup AD), `escape_filter_chars`, dan pencarian gambar profil `/user/image` agar seluruh input pengguna dalam filter LDAP wajib melewati `ldap.filter.escape_filter_chars` dengan koersi string eksplisit.
-   - Menerapkan mekanisme fail-closed (`RuntimeError` pada metode LDAP model, pencatatan log aman tanpa eksekusi query pada `/user/image`) apabila pustaka `python-ldap` tidak tersedia.
+   - Menerapkan mekanisme fail-closed melalui `_require_ldap()` (`RuntimeError` pada metode LDAP model, pencatatan log aman tanpa eksekusi query pada `/user/image`) apabila pustaka `python-ldap` tidak tersedia.
 2. **Remediasi Reflected XSS pada Rute Proxy API (CodeQL Alerts #60–#68 — CWE-79/116)** (`powerdnsadmin/lib/helper.py`, `powerdnsadmin/routes/api.py`)
    - Menghapus jalur pass-through `Flask.Response` mentah serta fallback `Response` non-JSON di `make_forward_response` sehingga seluruh respons non-kosong diserialisasi secara ketat menggunakan `flask.jsonify(...)`.
-   - Memperbaiki jalur error di `forward_request` menggunakan `_build_error_backend_response` berbasis `requests.Response` agar kontrak `.status_code` dan `.content` tetap terjaga di seluruh pemanggil API.
+   - Menambahkan `_build_error_backend_response` agar jalur error di `forward_request` mengembalikan objek kompatibel `requests.Response` dengan `.status_code` dan `.content` yang konsisten di seluruh pemanggil API.
    - Menegakkan header keamanan `X-Content-Type-Options: nosniff` di seluruh respons `/api/v1/*` melalui `@api_bp.after_request`.
    - Menegakkan default keamanan cookie sesi (`SESSION_COOKIE_HTTPONLY = True`, `SESSION_COOKIE_SECURE` default `True`) pada `powerdnsadmin/default_config.py`.
-3. **Pengujian Regresi Keamanan Unit** (`tests/unit/test_security_codeql_fixes.py`)
+3. **Remediasi DOM-based XSS pada Templat Login Alternatif (CodeQL JS `js/xss-through-dom`)** (`powerdnsadmin/templates/5login-dark-logo1-logo2.html`, `6login.html`, `7login.html`, `8login.html`)
+   - Mengganti kembalian string DOM mentah dan `encodeURI(...)` di `safeImgSrc`/`safeSrc` dengan validasi `new URL(..., window.location.href)` yang mengembalikan `u.href` tervalidasi langsung ke `logo.src`.
+4. **Pengujian Regresi Keamanan Unit** (`tests/unit/test_security_codeql_fixes.py`)
    - Menambahkan unit test regresi untuk validasi escaping filter LDAP, proteksi fail-closed LDAP, respons error proxy backend, sanitasi JSON terhadap payload HTML/XSS, serta header `X-Content-Type-Options: nosniff`.
 
-### 🛡️ Pemulihan & Pengerasan Pipeline CI/CD
+### 🛡️ Pemulihan Docker Build, CI/CD & Kepatuhan Runtime
 
-1. **Pemulihan Docker Image Build** (`docker/Dockerfile` & `docker-test/Dockerfile`)
-   - Mengembalikan (revert) base image Alpine dari versi `3.22` kembali ke `3.17` (Python 3.10) agar selaras dengan direktori paket `/usr/lib/python3.10/site-packages` dan mengeliminasi error PEP 668 `externally-managed-environment` pada eksekusi pip.
-   - Menambahkan opsi `--no-cache-dir` dan mengonsolidasikan instruksi `RUN` multi-baris di `docker-test/Dockerfile` (menyelesaikan peringatan Hadolint `DL3042` dan `DL3059`).
-
-2. **Penyelarasan Konfigurasi Super-Linter v9** (`.github/workflows/super-linter.yml`)
-   - Menghapus direktif `VALIDATE_YAML_PRETTIER: false` yang berkonflik saat mode include (`VALIDATE_XXX: true`) aktif, memulihkan kompatibilitas runner Super-Linter v9 tanpa error validasi mode ganda.
-
-3. **Remediasi Parser Jekyll GitHub Pages Liquid** (`_config.yml`, `CHANGELOG.md`, `docnote/changelog.md`)
-   - Menambahkan berkas konfigurasi `_config.yml` yang secara eksplisit mengecualikan berkas log, changelog, direktori pengujian, dan folder internal dari proses build parser Jekyll.
-   - Meng-escape tag sintaks Jinja2/Liquid literal menjadi entitas HTML `&#123;% if ... %&#125;` pada dokumentasi agar tidak memicu kegagalan parser `Liquid Exception: Liquid syntax error`.
-
-4. **Kepatuhan Skema Hadolint & v8r** (`.hadolint.yaml`)
-   - Membersihkan kode ShellCheck yang tidak valid (`SC1090`, `SC1091`) dari konfigurasi Hadolint dan mendaftarkan aturan abaikan `DLxxxx` yang resmi (`DL3007`, `DL3008`, `DL3013`, `DL3018`, `DL3025`, `DL3042`, `DL3059`, `DL3066`, `DL4006`), memenuhi validasi skema Hadolint dan v8r.
+1. **Pemulihan Docker Image Build & Kompatibilitas Python max 3.10** (`requirements.txt`, `docker/Dockerfile`, `docker-test/Dockerfile`, `docker-test/Dockerfile.pdns`)
+   - Menurunkan pin `dnspython==2.8.0`, `pillow==12.3.0`, dan `pytimeparse==1.1.8` di `requirements.txt` karena versi terbaru mensyaratkan Python `>=3.11`, memulihkan build Docker berbasis `alpine:3.17` (Python 3.10).
+   - Mengembalikan base image Alpine dari `3.22` ke `3.17` (Python 3.10) di `docker/Dockerfile`, mengunci Node.js 22 LTS (`setup_22.x`) di `docker-test/Dockerfile`, serta menuntaskan seluruh peringatan Hadolint (`DL3009`, `DL3015`, `DL3020`, `DL3025`, `DL3042`, `DL3059`) di `docker-test/Dockerfile.pdns`.
+2. **Penyelarasan Super-Linter v9, Lock Threads & Jekyll GitHub Pages** (`.github/workflows/super-linter.yml`, `.github/workflows/lock.yml`, `_config.yml`)
+   - Menambahkan `LINTER_RULES_PATH: /` pada `super-linter.yml` agar `.markdownlint.json`, `.yamllint.yml`, `pyproject.toml`, dan `setup.cfg` terbaca di root repositori, serta menghapus konflik `VALIDATE_YAML_PRETTIER: false`.
+   - Memperbarui `dessant/lock-threads@v5` ke `@v6` pada `.github/workflows/lock.yml` guna mendukung format `GITHUB_TOKEN` stateless (>100 karakter).
+   - Menambahkan pengecualian `_config.yml` untuk build Jekyll dan meng-escape tag Jinja2/Liquid literal menjadi `&#123;% if ... %&#125;` pada dokumentasi.
+3. **Kepatuhan Skema Hadolint & v8r** (`.hadolint.yaml`)
+   - Membersihkan kode ShellCheck tidak valid (`SC1090`, `SC1091`) dan mendaftarkan aturan abaikan `DLxxxx` resmi untuk Hadolint dan v8r.
+4. **Eliminasi Error Markdownlint & Pembaruan Dokumentasi Dwibahasa** (`README.md`, `SECURITY.md`, `docs/*.md`, `docs/wiki/**/*.md`)
+   - Menuntaskan seluruh 176 pelanggaran `markdownlint-cli2` di 23 berkas Markdown serta menyelaraskan `README.md`, panduan Wiki, `Environment-variables.md`, `General.md`, dan `running_tests.md` terhadap versi `0.4.5-alsyundawy`, Python max 3.10, Node.js 22 LTS, dan Debian 11 / Ubuntu 22.04.
 
 ### 🧹 Kualitas Kode, Analisis Statis & Linter
 

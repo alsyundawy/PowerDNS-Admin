@@ -4,13 +4,13 @@ In your FLASK_CONF (check the installation directions for where yours is) file, 
 
 For MySQL / MariaDB:
 
-```
+```python
 SQLALCHEMY_DATABASE_URI = 'mysql://username:password@127.0.0.1/db_name'
 ```
 
 For Postgres:
 
-```
+```python
 SQLALCHEMY_DATABASE_URI = 'postgresql://powerdnsadmin:powerdnsadmin@127.0.0.1/powerdnsadmindb'
 ```
 

@@ -1,5 +1,7 @@
 # PowerDNS-Admin wiki
 
+> **Language / Bahasa:** [English README](../../README.md) | [Full Changelog (EN)](../../CHANGELOG.md) | [Dokumentasi & Catatan Teknis (ID)](../../docnote/changelog.md) | [Testing Guide](../running_tests.md)
+
 ## Database Setup guides
 
 - [MySQL / MariaDB](database-setup/Setup-MySQL-or-MariaDB.md)

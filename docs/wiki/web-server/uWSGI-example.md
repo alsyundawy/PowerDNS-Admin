@@ -6,7 +6,7 @@ This guide will show you how to run PowerDNS-Admin via uWSGI and nginx. This gui
 - uwsgi 2.0.7-debian
 - python 2.7.9
 
-## Software installation:
+## Software installation
 
 1. apt install the following packages:
    - `uwsgi`
@@ -43,7 +43,7 @@ daemonize = /var/log/uwsgi/app/%n.log
 enable-threads
 ```
 
-2. Add the following configuration to your nginx config:
+1. Add the following configuration to your nginx config:
 
 ```nginx
 location / { try_files $uri @pdns_admin; }
@@ -58,5 +58,5 @@ location /pdns/static/ {
 }
 ```
 
-3. Restart nginx and uwsgi.
-4. You're done and PowerDNS-Admin will now be available via nginx.
+1. Restart nginx and uwsgi.
+2. You're done and PowerDNS-Admin will now be available via nginx.

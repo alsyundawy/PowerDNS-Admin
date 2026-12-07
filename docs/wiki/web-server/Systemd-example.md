@@ -4,7 +4,7 @@ This example uses package-installed gunicorn (instead of flask-installed) and Po
 
 `$ sudo vim /etc/systemd/system/powerdns-admin.service`
 
-```
+```ini
 [Unit]
 Description=PowerDNS web administration service
 Requires=powerdns-admin.socket
@@ -30,7 +30,7 @@ WantedBy=multi-user.target
 
 `$ sudo vim /etc/systemd/system/powerdns-admin.socket`
 
-```
+```ini
 [Unit]
 Description=PowerDNS-Admin socket
 
@@ -43,7 +43,7 @@ WantedBy=sockets.target
 
 `$ sudo vim /etc/tmpfiles.d/powerdns-admin.conf`
 
-```
+```ini
 d /run/powerdns-admin 0755 pdns pdns -
 ```
 

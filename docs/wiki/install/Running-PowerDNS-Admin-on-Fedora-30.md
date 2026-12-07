@@ -1,4 +1,4 @@
-```
+```text
 NOTE: If you are logged in as User and not root, add "sudo", or get root by sudo -i.
       Normally under centos you are anyway mostly root.
 ```
@@ -7,58 +7,58 @@ NOTE: If you are logged in as User and not root, add "sudo", or get root by sudo
 
 ## Install required packages
 
-**Install Python and requirements**
+### Install Python and requirements
 
 ```bash
 dnf install python37 python3-devel python3-pip
 ```
 
-**Install Backend and Environment prerequisites**
+### Install Backend and Environment prerequisites
 
 ```bash
 dnf install mariadb-devel mariadb-common openldap-devel xmlsec1-devel xmlsec1-openssl libtool-ltdl-devel
 ```
 
-**Install Development tools**
+### Install Development tools
 
 ```bash
 dnf install gcc gc make
 ```
 
-**Install PIP**
+### Install PIP
 
 ```bash
 pip3.7 install -U pip
 ```
 
-**Install Virtual Environment**
+### Install Virtual Environment
 
 ```bash
 pip install -U virtualenv
 ```
 
-**Install Yarn for building NodeJS asset files:**
+### Install Yarn for building NodeJS asset files
 
 ```bash
 dnf install npm
 npm install yarn -g
 ```
 
-## Clone the PowerDNS-Admin repository to the installation path:
+## Clone the PowerDNS-Admin repository to the installation path
 
 ```bash
 cd /opt/web/
 git clone https://github.com/PowerDNS-Admin/PowerDNS-Admin.git powerdns-admin
 ```
 
-**Prepare the Virtual Environment:**
+### Prepare the Virtual Environment
 
 ```bash
 cd /opt/web/powerdns-admin
 virtualenv -p python3 flask
 ```
 
-**Activate the Python Environment and install libraries**
+### Activate the Python Environment and install libraries
 
 ```bash
 . ./flask/bin/activate
@@ -76,22 +76,22 @@ export FLASK_CONF=../configs/development.py
 
 **Then create the database schema by running:**
 
-```
-(flask) [khanh@localhost powerdns-admin] export FLASK_APP=powerdnsadmin/__init__.py
-(flask) [khanh@localhost powerdns-admin] flask db upgrade
+```bash
+export FLASK_APP=powerdnsadmin/__init__.py
+flask db upgrade
 ```
 
 **Also, we should generate asset files:**
 
-```
-(flask) [khanh@localhost powerdns-admin] yarn install --pure-lockfile
-(flask) [khanh@localhost powerdns-admin] flask assets build
+```bash
+yarn install --pure-lockfile
+flask assets build
 ```
 
 **Now you can run PowerDNS-Admin by command:**
 
-```
-(flask) [khanh@localhost powerdns-admin] ./run.py
+```bash
+./run.py
 ```
 
 Open your web browser and access to `http://localhost:9191` to visit PowerDNS-Admin web interface. Register an user. The first user will be in Administrator role.

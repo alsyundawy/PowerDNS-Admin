@@ -1,7 +1,9 @@
 # ⚡ PowerDNS-Admin — Modified by Alsyundawy
 
-[![Version](https://img.shields.io/badge/version-0.4.4--alsyundawy-brightgreen?style=for-the-badge)](https://github.com/alsyundawy/PowerDNS-Admin/releases)
-[![Python](https://img.shields.io/badge/python-%3E%3D3.10-3776ab?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Version](https://img.shields.io/badge/version-0.4.5--alsyundawy-brightgreen?style=for-the-badge)](https://github.com/alsyundawy/PowerDNS-Admin/releases)
+[![Python](https://img.shields.io/badge/python-max%203.10-3776ab?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Node.js](https://img.shields.io/badge/node.js-22%20LTS-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Platform](https://img.shields.io/badge/OS-Debian%2011%20%7C%20Ubuntu%2022.04-e95420?style=for-the-badge&logo=linux&logoColor=white)](docs/wiki/install/Running-PowerDNS-Admin-on-Ubuntu-or-Debian.md)
 [![Latest Release](https://img.shields.io/github/v/release/alsyundawy/PowerDNS-Admin?style=for-the-badge&logo=github)](https://github.com/alsyundawy/PowerDNS-Admin/releases)
 [![License](https://img.shields.io/github/license/alsyundawy/PowerDNS-Admin?style=for-the-badge)](LICENSE)
 [![Maintenance](https://img.shields.io/maintenance/yes/9999?style=for-the-badge)](https://github.com/alsyundawy/PowerDNS-Admin/)
@@ -18,20 +20,22 @@
 
 ---
 
-A **modern, secure, and feature-rich** Web Management Interface for [PowerDNS](https://www.powerdns.com/), enhanced with advanced security hardening, Role-Based Access Control (RBAC), multi-backend authentication, dynamic zone templating, Python 3.12+/3.13 compatibility, and automated database migration idempotency — maintained by **[@alsyundawy](https://github.com/alsyundawy)**.
+> **Languages / Bahasa:** English Documentation (`README.md`, [Wiki](docs/wiki/README.md), [CHANGELOG.md](CHANGELOG.md)) | [Catatan Teknis & Changelog Bahasa Indonesia (`docnote/changelog.md`)](docnote/changelog.md)
+
+A **modern, secure, and feature-rich** Web Management Interface for [PowerDNS](https://www.powerdns.com/), enhanced with advanced security hardening (CodeQL zero-alert compliance), Role-Based Access Control (RBAC), multi-backend authentication, dynamic zone templating, deterministic runtime support (Python max 3.10, Node.js 22 LTS, Debian 11 / Ubuntu 22.04), and automated database migration idempotency — maintained by **[@alsyundawy](https://github.com/alsyundawy)**.
 
 ---
 
 ## 🌟 Key Features
 
-| Category               | Features                                                                                   |
-| :--------------------- | :----------------------------------------------------------------------------------------- |
-| 🌐 **Zone Management** | Forward & Reverse DNS (IPv4/IPv6 PTR), Zone Templating, IDN/Punycode, DNSSEC Management    |
-| 🔐 **Authentication**  | Local, SAML 2.0, LDAP (OpenLDAP/Active Directory), OAuth2 (Google, GitHub, Azure, OpenID)  |
-| 🛡️ **Security**        | TOTP 2FA with Replay Protection, RBAC, API Key Isolation, CSRF Protection, SSRF Prevention |
-| 📊 **Monitoring**      | Real-time PowerDNS Stats, Activity Logging, Audit Trail, Zone Change History               |
-| ⚡ **Automation**      | RESTful API for Zone/Record Automation, DynDNS2 Protocol, Docker & Compose Ready           |
-| 🐍 **Compatibility**   | Python 3.10–3.13, Flask 3.x, SQLAlchemy 1.4+, PostgreSQL / MySQL / SQLite                  |
+| Category               | Features                                                                                                                                                                     |
+| :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🌐 **Zone Management** | Forward & Reverse DNS (IPv4/IPv6 PTR), Zone Templating, IDN/Punycode, DNSSEC Management                                                                                      |
+| 🔐 **Authentication**  | Local, SAML 2.0, LDAP (OpenLDAP/Active Directory), OAuth2 (Google, GitHub, Azure, OpenID)                                                                                    |
+| 🛡️ **Security**        | TOTP 2FA with Replay Protection, RBAC, API Key Isolation, CSRF Protection, SSRF/XSS/LDAP Injection Hardening, `nosniff` API Headers, HttpOnly/Secure Session Cookie Defaults |
+| 📊 **Monitoring**      | Real-time PowerDNS Stats, Activity Logging, Audit Trail, Zone Change History                                                                                                 |
+| ⚡ **Automation**      | RESTful API for Zone/Record Automation, DynDNS2 Protocol, Docker & Compose Ready                                                                                             |
+| 🐍 **Compatibility**   | Python max 3.10 (`alpine:3.17`), Node.js 22 LTS, Debian 11 (Bullseye) / Ubuntu 22.04 (Jammy), Flask 2.2.5, SQLAlchemy 1.4.x, PostgreSQL / MySQL / SQLite                     |
 
 ---
 
@@ -47,7 +51,7 @@ docker run -d \
   -e SECRET_KEY='replace-with-a-long-secure-random-key' \
   -v pda-data:/data \
   -p 9191:80 \
-  alsyundawy/powerdns-admin:latest
+  alsyundawy/pda-legacy:latest
 ```
 
 ### Option 2 — Docker Compose
@@ -60,16 +64,19 @@ cd PowerDNS-Admin
 docker-compose up -d
 ```
 
-### Option 3 — Manual Setup
+### Option 3 — Manual Setup (Python max 3.10 & Node.js 22 LTS)
 
 ```bash
 git clone https://github.com/alsyundawy/PowerDNS-Admin.git
 cd PowerDNS-Admin
-python3 -m venv venv
+python3.10 -m venv venv
 source venv/bin/activate
+pip install --upgrade pip
 pip install -r requirements.txt
-npm install
+yarn install --pure-lockfile
+export FLASK_APP=powerdnsadmin/__init__.py
 flask db upgrade
+flask assets build
 ```
 
 ---
@@ -95,13 +102,16 @@ Default credentials on first boot will prompt for administrator account creation
 
 PowerDNS-Admin supports configuration via environment variables or custom config files (`docker_config.py` / `config.py`):
 
-| Variable                  | Description                         | Default                   |
-| :------------------------ | :---------------------------------- | :------------------------ |
-| `SECRET_KEY`              | Secret key for session encryption   | _(Required)_              |
-| `SQLALCHEMY_DATABASE_URI` | Database connection URI             | `sqlite:////data/pdns.db` |
-| `PDNS_STATS_URL`          | PowerDNS API endpoint URL           | `http://127.0.0.1:8081`   |
-| `PDNS_API_KEY`            | PowerDNS API Key                    | `""`                      |
-| `CAPTCHA_ENABLE`          | Enable CAPTCHA on registration page | `True`                    |
+| Variable                  | Description                                                | Default                   |
+| :------------------------ | :--------------------------------------------------------- | :------------------------ |
+| `SECRET_KEY`              | Secret key for session encryption                          | _(Required)_              |
+| `SQLALCHEMY_DATABASE_URI` | Database connection URI                                    | `sqlite:////data/pdns.db` |
+| `PDNS_STATS_URL`          | PowerDNS API endpoint URL                                  | `http://127.0.0.1:8081`   |
+| `PDNS_API_KEY`            | PowerDNS API Key                                           | `""`                      |
+| `CAPTCHA_ENABLE`          | Enable CAPTCHA on registration page                        | `True`                    |
+| `SESSION_COOKIE_HTTPONLY` | Enforce `HttpOnly` flag on session cookie                  | `True`                    |
+| `SESSION_COOKIE_SECURE`   | Enforce `Secure` flag on session cookie (env-configurable) | `True`                    |
+| `PDNS_ADMIN_LOG_LEVEL`    | Application log verbosity (`WARNING`, `INFO`, `DEBUG`)     | `WARNING`                 |
 
 ---
 
@@ -112,6 +122,21 @@ PowerDNS-Admin supports configuration via environment variables or custom config
 ---
 
 ## 📋 Changelog Summary
+
+### 🚀 [0.4.5-alsyundawy] — 2026-12-07
+
+> Security hardening closing all CodeQL Python & JS scanning findings, Python max 3.10 & Node.js 22 LTS dependency alignment, Docker & CI/CD pipeline recovery (MegaLinter v9, Super-Linter v9, Jekyll Pages, Lock Threads), zero-error Flake8/Ruff/Markdownlint/Hadolint compliance, and full documentation synchronization.
+
+#### 🔒 Security & CodeQL Remediations
+
+- **LDAP Injection Prevention (CodeQL #69, CWE-90)** — Removed unsanitized fallback escaping in `models/user.py` and `routes/user.py`, enforcing unconditional `ldap.filter.escape_filter_chars` sanitization and fail-closed `RuntimeError` guards when `python-ldap` is absent.
+- **Reflected XSS Prevention in API Proxy Routes (CodeQL #60–#68, CWE-79/116)** — Eliminated raw `Response` pass-through and non-JSON fallbacks in `lib/helper.py`, enforced `flask.jsonify(...)` serialization across all proxy endpoints, preserved `.status_code` error contracts via `_build_error_backend_response`, and added `X-Content-Type-Options: nosniff` via `@api_bp.after_request` in `routes/api.py`.
+- **DOM XSS & Cookie Security** — Aligned legacy login templates (`5login-dark-logo1-logo2.html`, `6login.html`, `7login.html`, `8login.html`) with URL-normalized `safeSrc` sanitization returning `u.href`; enforced `SESSION_COOKIE_HTTPONLY = True` and env-configurable `SESSION_COOKIE_SECURE = True` default in `default_config.py`.
+
+#### 🛠️ Runtime, Build & CI/CD Recovery
+
+- **Python max 3.10 & Node.js 22 LTS Compatibility** — Pinned `dnspython==2.8.0`, `pillow==12.3.0`, and `pytimeparse==1.1.8` in `requirements.txt` (fixing Docker `alpine:3.17` builds), pinned `setup_22.x` in `docker-test/Dockerfile`, and resolved Hadolint warnings in `docker/Dockerfile`, `docker-test/Dockerfile`, and `docker-test/Dockerfile.pdns`.
+- **CI Workflows & Full Linter Compliance** — Added `LINTER_RULES_PATH: /` to `super-linter.yml`, upgraded `lock.yml` to `dessant/lock-threads@v6`, added `_config.yml` Jekyll exclusions, and achieved 0 errors across Flake8, Ruff, Yamllint, Actionlint, Hadolint, ShellCheck, and Markdownlint-cli2.
 
 ### 🚀 [0.4.4-alsyundawy] — 2026-10-03
 
@@ -205,13 +230,16 @@ SQLAlchemy 1.4 upgrade (`postgresql://` URI required), OAuth auto-config, case-i
 
 ## 📖 Documentation & Resources
 
-| Resource              | Link                                         |
-| :-------------------- | :------------------------------------------- |
-| 📄 API Reference      | [docs/API.md](docs/API.md)                   |
-| 🔑 OAuth Setup Guide  | [docs/oauth.md](docs/oauth.md)               |
-| 📋 Full Changelog     | [CHANGELOG.md](CHANGELOG.md)                 |
-| 📝 Technical Notes    | [docnote/changelog.md](docnote/changelog.md) |
-| 🤝 Contribution Guide | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) |
+| Resource               | Link                                           |
+| :--------------------- | :--------------------------------------------- |
+| 📄 API Reference       | [docs/API.md](docs/API.md)                     |
+| 🔑 OAuth Setup Guide   | [docs/oauth.md](docs/oauth.md)                 |
+| 📚 User & Admin Wiki   | [docs/wiki/README.md](docs/wiki/README.md)     |
+| 🧪 Testing Guide       | [docs/running_tests.md](docs/running_tests.md) |
+| 🔒 Security Policy     | [SECURITY.md](SECURITY.md)                     |
+| 📋 Full Changelog (EN) | [CHANGELOG.md](CHANGELOG.md)                   |
+| 📝 Catatan Teknis (ID) | [docnote/changelog.md](docnote/changelog.md)   |
+| 🤝 Contribution Guide  | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)   |
 
 ---
 

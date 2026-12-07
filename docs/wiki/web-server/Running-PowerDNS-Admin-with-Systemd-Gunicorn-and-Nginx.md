@@ -4,16 +4,16 @@ Following is an example showing how to run PowerDNS-Admin with systemd, gunicorn
 
 Create PowerDNS-Admin config file and make the changes necessary for your use case. Make sure to change `SECRET_KEY` to a long random string that you generated yourself ([see Flask docs](https://flask.palletsprojects.com/en/1.1.x/config/#SECRET_KEY)), do not use the pre-defined one.
 
-```
-$ cp /opt/web/powerdns-admin/configs/development.py /opt/web/powerdns-admin/configs/production.py
-$ vim /opt/web/powerdns-admin/configs/production.py
+```bash
+cp /opt/web/powerdns-admin/configs/development.py /opt/web/powerdns-admin/configs/production.py
+vim /opt/web/powerdns-admin/configs/production.py
 ```
 
 ## Configure systemd service
 
 `$ sudo vim /etc/systemd/system/powerdns-admin.service`
 
-```
+```ini
 [Unit]
 Description=PowerDNS-Admin
 Requires=powerdns-admin.socket
@@ -37,14 +37,14 @@ WantedBy=multi-user.target
 
 `$ sudo systemctl edit powerdns-admin.service`
 
-```
+```ini
 [Service]
 Environment="FLASK_CONF=../configs/production.py"
 ```
 
 `$ sudo vim /etc/systemd/system/powerdns-admin.socket`
 
-```
+```ini
 [Unit]
 Description=PowerDNS-Admin socket
 
@@ -57,7 +57,7 @@ WantedBy=sockets.target
 
 `$ sudo vim /etc/tmpfiles.d/powerdns-admin.conf`
 
-```
+```ini
 d /run/powerdns-admin 0755 pdns pdns -
 ```
 
@@ -65,7 +65,7 @@ Then `sudo systemctl daemon-reload; sudo systemctl start powerdns-admin.socket; 
 
 ## Sample nginx configuration
 
-```
+```nginx
 server {
   listen *:80;
   server_name               powerdns-admin.local www.powerdns-admin.local;
@@ -117,7 +117,7 @@ server {
 - Im binding this config to every dns-name with default_server...
 - but you can remove it and set your server_name.
 
-```
+```nginx
 server {
         listen                  80 default_server;
         server_name             "";

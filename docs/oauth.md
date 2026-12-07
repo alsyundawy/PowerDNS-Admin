@@ -4,7 +4,7 @@
 
 To link to Azure for authentication, you need to register PowerDNS-Admin in Azure. This requires your PowerDNS-Admin web interface to use an HTTPS URL.
 
-- Under the Azure Active Directory, select App Registrations, and create a new one. Give it any name you want, and the Redirect URI shoule be type 'Web' and of the format https://powerdnsadmin/azure/authorized (replace the host name approriately).
+- Under the Azure Active Directory, select App Registrations, and create a new one. Give it any name you want, and the Redirect URI should be type 'Web' and of the format `<https://powerdnsadmin/azure/authorized>` (replace the host name appropriately).
 - Select the newly-created registration
 - On the Overview page, the Application ID is your new Client ID to use with PowerDNS-Admin
 - On the Overview page, make a note of your Directory/Tenant ID - you need it for the API URLs later
@@ -63,7 +63,7 @@ Enable OpenID Connect OAuth option.
 - Last Name, This will be the lastname of the user. (Usually family_name)
 - Email, This will be the email of the user. (Usually email)
 
-#### To create accounts on oidc login use the following properties:
+#### To create accounts on oidc login use the following properties
 
 - Autoprovision Account Name Property, This property will set the name of the created account.
   This property can be a string or a list.
@@ -76,20 +76,20 @@ We will put the variable name "groups" in the "Name Property" and "groups_descri
 This will result in the following account being created:
 Input we get from the Idp:
 
-```
+```json
 {
-	"preferred_username": "example_username",
-	"given_name": "example_firstame",
-	"family_name": "example_lastname",
-	"email": "example_email",
-	"groups": ["github", "gitlab"]
-	"groups_description": ["github.com", "gitlab.com"]
+  "preferred_username": "example_username",
+  "given_name": "example_firstame",
+  "family_name": "example_lastname",
+  "email": "example_email",
+  "groups": ["github", "gitlab"]
+  "groups_description": ["github.com", "gitlab.com"]
 }
 ```
 
 The user properties will be:
 
-```
+```text
 Username: customer_username
 First Name: customer_firstame
 Last Name: customer_lastname
@@ -99,7 +99,7 @@ Role: User
 
 The groups properties will be:
 
-```
+```text
 Name: github Description: github.com Members: example_username
 Name: gitlab Description: gitlab.com Members: example_username
 ```

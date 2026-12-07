@@ -2,11 +2,11 @@ Following is an example showing how to run PowerDNS-Admin with supervisord
 
 Create supervisord program config file
 
-```
-$ sudo vim /etc/supervisor.d/powerdnsadmin.conf
+```bash
+sudo vim /etc/supervisor.d/powerdnsadmin.conf
 ```
 
-```
+```ini
 [program:powerdnsadmin]
 command=/opt/web/powerdns-admin/flask/bin/python ./run.py
 stdout_logfile=/var/log/supervisor/program_powerdnsadmin.log

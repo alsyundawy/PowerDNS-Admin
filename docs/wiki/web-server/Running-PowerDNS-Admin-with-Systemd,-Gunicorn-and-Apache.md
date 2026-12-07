@@ -6,7 +6,7 @@ The systemd and gunicorn setup are the same as for with nginx. This set of confi
 
 `$ sudo vim /etc/systemd/system/powerdns-admin.service`
 
-```
+```ini
 [Unit]
 Description=PowerDNS web administration service
 Requires=powerdns-admin.socket
@@ -32,7 +32,7 @@ WantedBy=multi-user.target
 
 `$ sudo vim /etc/systemd/system/powerdns-admin.socket`
 
-```
+```ini
 [Unit]
 Description=PowerDNS-Admin socket
 
@@ -45,7 +45,7 @@ WantedBy=sockets.target
 
 `$ sudo vim /etc/tmpfiles.d/powerdns-admin.conf`
 
-```
+```ini
 d /run/powerdns-admin 0755 pdnsa pdnsa -
 ```
 
@@ -55,7 +55,7 @@ Then `sudo systemctl daemon-reload; sudo systemctl start powerdns-admin.socket; 
 
 This includes SSL redirect.
 
-```
+```apache
 <VirtualHost *:80>
   ServerName dnsadmin.company.com
   DocumentRoot "/opt/powerdns-admin"

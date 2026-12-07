@@ -8,27 +8,22 @@ A PowerDNS-Admin installation includes four main components:
 
 - PowerDNS-Admin Database
 - PowerDNS-Admin Application Server
-- PowerDNS-Admin Frontend Web server
-- PowerDNS server that
+- PowerDNS-Admin Frontend Web Server
+- Authoritative PowerDNS Server
 
-All 3 components can be installed on one server or if your installation is large enough or for security reasons can be split across multiple servers.
+All components can be installed on one server or, for larger deployments or security isolation, split across multiple servers.
 
-## Requirements for PowerDNS-Admin:
+## Requirements for PowerDNS-Admin
 
-- A linux based system. Others (Arch-based for example) may work but are currently not tested.
-  - Ubuntu versions tested:
-    - To fill in
-  - Red hat versions tested:
-    - To fill in
-  - Python versions tested:
-    - 3.6
-    - 3.7
-    - 3.8
-    - 3.9
-    - 3.10
-    - 3.11 - Failing due to issue with python3-saml later than 1.12.0
-- A database for PowerDNS-Admin, if you are using a database for PowerDNS itself this must be separate to that database. The currently supported databases are:
-  - MySQL
+- A Linux-based operating system. Supported targets in this maintained release (`0.4.5-alsyundawy`):
+  - **Debian**: Debian 11 (Bullseye)
+  - **Ubuntu**: Ubuntu 22.04 LTS (Jammy Jellyfish)
+  - **Docker**: Alpine 3.17 (`alpine:3.17`) base image (`alsyundawy/pda-legacy`)
+- Runtime constraints:
+  - **Python**: max **3.10** (Python `3.10` recommended; `3.11+` is intentionally excluded in this fork's runtime pins)
+  - **Node.js**: **22 LTS** (with `yarn` for asset bundling)
+- A dedicated database for PowerDNS-Admin (separate from the PowerDNS authoritative backend database):
+  - MySQL / MariaDB
   - PostgreSQL
   - SQLite
-- A PowerDNS server that PowerDNS-Admin will manage.
+- A PowerDNS Authoritative Server managed via the PowerDNS HTTP API.

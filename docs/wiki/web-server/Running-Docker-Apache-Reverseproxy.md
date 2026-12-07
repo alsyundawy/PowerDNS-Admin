@@ -6,7 +6,7 @@ The network_mode host settings is not neccessary but used for ldap availability 
 
 docker-compose.yml
 
-```
+```yaml
 version: "3"
 services:
   app:
@@ -32,7 +32,7 @@ services:
 
 After running the Container create the static directory and populate
 
-```
+```bash
 mkdir -p /var/www/powerdns
 docker cp powerdns:/app/powerdnsadmin/static /var/www/powerdns/
 chown -R root:www-data /var/www/powerdns
@@ -40,7 +40,7 @@ chown -R root:www-data /var/www/powerdns
 
 Adjust the static reference, static/assets/css has a hardcoded reference
 
-```
+```bash
 sed -i 's/\/static/\/powerdns\/static/' /var/www/powerdns/static/assets/css/*
 ```
 
@@ -48,7 +48,7 @@ Apache Config:
 
 You can set the SCRIPT_NAME environment using Apache as well, once is sufficient though
 
-```
+```apache
     <Location /powerdns>
         RequestHeader set X-Forwarded-Proto "https"
         RequestHeader set X-Forwarded-Port "443"

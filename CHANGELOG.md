@@ -5,35 +5,39 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## 🚀 [0.4.5-alsyundawy] — 2026-11-23
+## 🚀 [0.4.5-alsyundawy] — 2026-12-07
 
-> Production CI/CD recovery (Docker Build, MegaLinter v9, Super-Linter, Jekyll GitHub Pages), complete Flake8 zero-error compliance across all Python modules, strict platform runtime anchoring (Python max 3.10, Node.js 22 LTS, Debian 11 / Ubuntu 22.04), and CodeQL scanning fixes.
+> Production CI/CD recovery (Docker Build, MegaLinter v9, Super-Linter v9, Jekyll GitHub Pages, Lock Threads), complete Flake8/Ruff/Hadolint/Markdownlint zero-error compliance, strict platform runtime anchoring (Python max 3.10, Node.js 22 LTS, Debian 11 / Ubuntu 22.04), and full CodeQL Python & JS security remediation (0 open alerts).
 
 ### 🔒 Security Hardening & CodeQL Remediations
 
 - **LDAP Injection Prevention (CodeQL Alert #69 — CWE-90)** (`powerdnsadmin/models/user.py`, `powerdnsadmin/routes/user.py`)
   - Eliminated unsanitized custom character-replacement fallback branches in `read_entitlements`, `is_validate` (AD group lookup), `escape_filter_chars`, and `/user/image` LDAP lookup so all user-controlled LDAP filter values route unconditionally through `ldap.filter.escape_filter_chars` with explicit string coercion.
-  - Enforced fail-closed behavior (`RuntimeError` in LDAP model methods, error logging with safe fallback in `/user/image`) when `python-ldap` is unavailable.
+  - Enforced fail-closed behavior via `_require_ldap()` (`RuntimeError` in LDAP model methods, error logging with safe fallback in `/user/image`) when `python-ldap` is unavailable.
 - **Reflected XSS Remediation in API Proxy Endpoints (CodeQL Alerts #60–#68 — CWE-79/116)** (`powerdnsadmin/lib/helper.py`, `powerdnsadmin/routes/api.py`)
   - Removed raw `Flask.Response` pass-through and non-JSON `Response` fallback branches in `make_forward_response`, serializing all non-empty responses strictly through `flask.jsonify(...)`.
-  - Updated `forward_request` error paths to return a `requests.Response`-compatible object (`_build_error_backend_response`) preserving `.status_code` and `.content` for downstream handlers.
+  - Added `_build_error_backend_response` so `forward_request` error paths return a `requests.Response`-compatible object preserving `.status_code` and `.content` for downstream handlers.
   - Enforced `X-Content-Type-Options: nosniff` across all `/api/v1/*` responses via `@api_bp.after_request`.
   - Enforced secure session cookie defaults (`SESSION_COOKIE_HTTPONLY = True`, `SESSION_COOKIE_SECURE` default `True`) in `powerdnsadmin/default_config.py`.
+- **DOM-based XSS Remediation in Alternate Login Templates (CodeQL JS `js/xss-through-dom`)** (`powerdnsadmin/templates/5login-dark-logo1-logo2.html`, `6login.html`, `7login.html`, `8login.html`)
+  - Replaced raw DOM string return values and `encodeURI(...)` calls in `safeImgSrc`/`safeSrc` with `new URL(..., window.location.href)` validation returning normalized `u.href` directly to `logo.src`.
 - **Security Regression Unit Tests** (`tests/unit/test_security_codeql_fixes.py`)
   - Added automated unit coverage for LDAP filter escaping/fail-closed guarantees, invalid backend URL handling, XSS payload JSON serialization, and `X-Content-Type-Options: nosniff` headers.
 
-### 🛡️ CI/CD & Pipeline Infrastructure Hardening
+### 🛡️ CI/CD, Docker Build & Pipeline Infrastructure Hardening
 
-- **Docker Image Build Recovery** (`docker/Dockerfile` & `docker-test/Dockerfile`)
-  - Reverted Alpine base images from `3.22` back to `3.17` (Python 3.10) to match `/usr/lib/python3.10/site-packages` and eliminate PEP 668 `externally-managed-environment` pip failures.
-  - Added `--no-cache-dir` flag and consolidated multi-line `RUN` instructions in `docker-test/Dockerfile` (resolving Hadolint `DL3042` and `DL3059`).
-- **Super-Linter Configuration Alignment** (`.github/workflows/super-linter.yml`)
-  - Removed conflicting `VALIDATE_YAML_PRETTIER: false` alongside include directives, restoring Super-linter v9 validation compatibility.
-- **Jekyll GitHub Pages Liquid Parser Fix** (`_config.yml`, `CHANGELOG.md`, `docnote/changelog.md`)
-  - Added `_config.yml` configuration explicitly excluding markdown logs, changelogs, test suites, and internal directories from Jekyll builds.
-  - Escaped literal template tags as `&#123;% if ... %&#125;` in documentation to prevent Liquid syntax error crashes.
+- **Docker Image Build Recovery & Python max 3.10 Dependency Alignment** (`requirements.txt`, `docker/Dockerfile`, `docker-test/Dockerfile`, `docker-test/Dockerfile.pdns`)
+  - Downgraded/pinned `dnspython==2.8.0`, `pillow==12.3.0`, and `pytimeparse==1.1.8` in `requirements.txt` because newer releases require Python `>=3.11`, restoring `alpine:3.17` (Python 3.10) Docker image builds.
+  - Reverted Alpine base images from `3.22` back to `3.17` (Python 3.10) in `docker/Dockerfile` and pinned Node.js 22 LTS (`setup_22.x`) in `docker-test/Dockerfile`.
+  - Fixed Hadolint `DL3009`, `DL3015`, `DL3020`, `DL3025`, and `DL3059` warnings across `docker-test/Dockerfile` and `docker-test/Dockerfile.pdns`.
+- **Super-Linter v9, Lock Threads & Jekyll Pages Fixes** (`.github/workflows/super-linter.yml`, `.github/workflows/lock.yml`, `_config.yml`)
+  - Added `LINTER_RULES_PATH: /` to `super-linter.yml` and removed conflicting `VALIDATE_YAML_PRETTIER: false`, enabling root `.markdownlint.json`, `.yamllint.yml`, `pyproject.toml`, and `setup.cfg` discovery.
+  - Upgraded `dessant/lock-threads` from `@v5` to `@v6` in `.github/workflows/lock.yml` to support stateless GitHub tokens exceeding 100 characters.
+  - Added `_config.yml` Jekyll exclusions and escaped literal Jinja2/Liquid documentation tags (`&#123;% ... %&#125;`) for green GitHub Pages builds.
 - **Hadolint & v8r Schema Compliance** (`.hadolint.yaml`)
-  - Purged invalid ShellCheck codes (`SC1090`, `SC1091`) from `.hadolint.yaml` and registered valid `DLxxxx` ignore rules (`DL3007`, `DL3008`, `DL3013`, `DL3018`, `DL3025`, `DL3042`, `DL3059`, `DL3066`, `DL4006`), passing both Hadolint and v8r schema validation.
+  - Purged invalid ShellCheck codes (`SC1090`, `SC1091`) and registered valid `DLxxxx` ignore rules (`DL3007`, `DL3008`, `DL3013`, `DL3018`, `DL3025`, `DL3042`, `DL3059`, `DL3066`, `DL4006`).
+- **Complete Markdownlint & Guide Synchronization** (`README.md`, `SECURITY.md`, `docs/*.md`, `docs/wiki/**/*.md`, `docnote/changelog.md`)
+  - Resolved all 176 `markdownlint-cli2` errors across 23 markdown files and updated `README.md`, Wiki guides, `Environment-variables.md`, `General.md`, and `running_tests.md` for `0.4.5-alsyundawy`, Python max 3.10, Node.js 22 LTS, Debian 11 / Ubuntu 22.04, and bilingual (EN/ID) navigation.
 
 ### 🧹 Code Quality, Linting & Static Analysis
 

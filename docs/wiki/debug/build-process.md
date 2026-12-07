@@ -2,7 +2,7 @@ This discribes how to debug the buildprocess
 
 docker-compose.yml
 
-```
+```yaml
 version: "3"
 services:
   app:
@@ -10,8 +10,8 @@ services:
     container_name: powerdns
     restart: always
     build:
-        context: git
-        dockerfile: docker/Dockerfile
+      context: git
+      dockerfile: docker/Dockerfile
     network_mode: "host"
     logging:
       driver: json-file
@@ -30,17 +30,17 @@ services:
 
 Create a git folder in the location of the `docker-compose.yml` and clone the repo into it
 
-```
+```bash
 mkdir git
 cd git
-git clone https://github.com/PowerDNS-Admin/PowerDNS-Admin.git .
+git clone https://github.com/alsyundawy/PowerDNS-Admin.git .
 ```
 
 In case you are behind an SSL Filter like me, you can add the following to each stage of the `git/docker/Dockerfile`
 
 This installs the command `update-ca-certificates` from the alpine repo and adds an ssl cert to the trust chain, make sure you are getting the right version in case the base image version changes
 
-```
+```dockerfile
 RUN mkdir /tmp-pkg && cd /tmp-pkg && wget http://dl-cdn.alpinelinux.org/alpine/v3.17/main/x86_64/ca-certificates-20220614-r4.apk && apk add --allow-untrusted --no-network --no-cache /tmp-pkg/ca-certificates-20220614-r4.apk || true
 RUN rm -rf /tmp/pkg
 COPY MyCustomCerts.crt /usr/local/share/ca-certificates/MyCustomCerts.crt
@@ -52,7 +52,7 @@ COPY pip.conf /etc/pip.conf
 
 The content of `pip.conf` is:
 
-```
+```ini
 [global]
 cert = /usr/local/share/ca-certificates/MyCustomCerts.crt
 ```
