@@ -1,3 +1,11 @@
+FROM node:22-alpine AS assets
+
+WORKDIR /build
+
+COPY package.json yarn.lock .yarnrc /build/
+RUN yarn install --pure-lockfile --production && \
+    yarn cache clean
+
 FROM alpine:3.17 AS builder
 
 ARG BUILD_DEPENDENCIES="build-base \
@@ -8,8 +16,6 @@ ARG BUILD_DEPENDENCIES="build-base \
     openldap-dev \
     python3-dev \
     xmlsec-dev \
-    npm \
-    yarn \
     cargo"
 
 ENV LC_ALL=en_US.UTF-8 \
@@ -34,13 +40,12 @@ RUN pip install --no-cache-dir --upgrade pip && \
     rm -rf /usr/lib/python3.10/site-packages/packaging* && \
     pip install --no-cache-dir --use-pep517 -r requirements.txt
 
-# Add sources
+# Add sources and prebuilt Node.js 22 LTS frontend dependencies
 COPY . /build
+COPY --from=assets /build/powerdnsadmin/static/node_modules /build/powerdnsadmin/static/node_modules
 
 # Prepare assets
-RUN yarn install --pure-lockfile --production && \
-    yarn cache clean && \
-    sed -i -r -e "s|'rcssmin',\s?'cssrewrite'|'rcssmin'|g" /build/powerdnsadmin/assets.py && \
+RUN sed -i -r -e "s|'rcssmin',\s?'cssrewrite'|'rcssmin'|g" /build/powerdnsadmin/assets.py && \
     flask assets build
 
 RUN mv /build/powerdnsadmin/static /tmp/static && \
