@@ -46,12 +46,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"datatables.net-plugins@npm:3.1.5":
-  version: 3.1.5
-  resolution: "datatables.net-plugins@npm:3.1.5"
+"datatables.net-plugins@npm:3.1.8":
+  version: 3.1.8
+  resolution: "datatables.net-plugins@npm:3.1.8"
   dependencies:
     datatables.net: "npm:^3"
-  checksum: 10c0/6e80e0be8325cf0104855855ffb34afac43e271b87ecb6afc2cfc27a9159219b71ced4fd244fbf778f47f40e96b5bb1670fcd2eb855cbc90730d1b3d46d882aa
+  checksum: 10c0/583b6070865185582c55e38ef5684be12065a746fcd758e601fcb7883878b2f2ea121a59a4cc9d196de8d62020a8149aa0fae310ac35cf37cd4f0be393f6f30f
   languageName: node
   linkType: hard
 
@@ -118,7 +118,7 @@ __metadata:
     bootstrap: "npm:5.3.9"
     datatables.net: "npm:3.1.8"
     datatables.net-bs5: "npm:3.1.8"
-    datatables.net-plugins: "npm:3.1.5"
+    datatables.net-plugins: "npm:3.1.8"
     jquery: "npm:4.1.0"
     jquery-validation: "npm:1.22.1"
     jtimeout: "npm:3.2.0"
