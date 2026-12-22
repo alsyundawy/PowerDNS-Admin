@@ -28,25 +28,25 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
-      - name: Build Debian 13.6 application image
+      - name: Build Debian 13.7 application image
         uses: docker/build-push-action@v7
         with:
           context: .
           file: ./docker/common/Dockerfile.app
           load: true
-          tags: powerdns-admin/megalinter-debian13.6:${{ github.sha }}
+          tags: powerdns-admin/megalinter-debian13.7:${{ github.sha }}
           build-args: |
-            DEBIAN_VERSION=13.6
+            DEBIAN_VERSION=13.7
             DOCKER_SCENARIO=production
             INSTALL_TEST_DEPENDENCIES=0
             PYTHON_FULL_VERSION=3.13.5
             PYTHON_PATCH_LEVEL=5
-          cache-from: type=gha,scope=megalinter-debian13.6
-          cache-to: type=gha,mode=max,scope=megalinter-debian13.6
+          cache-from: type=gha,scope=megalinter-debian13.7
+          cache-to: type=gha,mode=max,scope=megalinter-debian13.7
 
       - name: Extract compiled application library
         env:
-          LINT_IMAGE: powerdns-admin/megalinter-debian13.6:${{ github.sha }}
+          LINT_IMAGE: powerdns-admin/megalinter-debian13.7:${{ github.sha }}
         run: |
           mkdir "${GITHUB_WORKSPACE}/.megalinter-compiled"
           container_id="$(docker create "${LINT_IMAGE}")"
@@ -62,7 +62,7 @@ jobs:
         uses: oxsecurity/megalinter@v10
         env:
           CLEAR_REPORT_FOLDER: true
-          DEFAULT_BRANCH: dev
+          DEFAULT_BRANCH: main
           DEFAULT_WORKSPACE: ${{ github.workspace }}/.megalinter-compiled
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IGNORE_GITIGNORED_FILES: false

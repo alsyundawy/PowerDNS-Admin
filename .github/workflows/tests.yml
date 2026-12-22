@@ -323,7 +323,7 @@ jobs:
     if: >-
       needs.required.result == 'success' &&
       needs.docker-changes.outputs.should_build == 'true' &&
-      github.repository == 'PowerDNS-Admin/PowerDNS-Admin' &&
+      github.repository == 'alsyundawy/PowerDNS-Admin' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     uses: ./.github/workflows/build-and-publish.yml
     secrets: inherit

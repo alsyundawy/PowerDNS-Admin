@@ -2,7 +2,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    target-branch: dev
+    target-branch: main
     directory: /
     schedule:
       interval: weekly
@@ -20,7 +20,7 @@ updates:
       prefix: 'chore(deps)'
 
   - package-ecosystem: pip
-    target-branch: dev
+    target-branch: main
     directory: /
     schedule:
       interval: weekly
@@ -38,7 +38,7 @@ updates:
       prefix: 'chore(deps)'
 
   - package-ecosystem: github-actions
-    target-branch: dev
+    target-branch: main
     directory: /
     schedule:
       interval: weekly
@@ -53,13 +53,12 @@ updates:
       prefix: 'chore(deps)'
 
   - package-ecosystem: docker
-    target-branch: dev
+    target-branch: main
     directories:
       - /docker/browser-test/browser
       - /docker/common
+      - /docker/dev/openldap
       - /docker/dev/terraform
-      - /docker/legacy
-      - /docker/rocky
     schedule:
       interval: weekly
       day: monday

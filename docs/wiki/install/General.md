@@ -15,7 +15,7 @@ All four components can be installed on a single server. For larger installation
 
 ## Requirements
 
--   **Operating System:** A Linux-based system is required. While other systems may work, they are not officially tested or supported.
+-   **Operating System:** A Linux-based system is required (**minimum Debian 12 Bookworm or Ubuntu 24.04 LTS Noble** for native host deployments). While other systems may work, they are not officially tested or supported.
 -   **Python:**
     -   Supported versions: 3.12, 3.13, 3.14
     -   Python 3.11 and earlier are not supported.

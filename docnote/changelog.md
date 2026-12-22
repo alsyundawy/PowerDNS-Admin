@@ -28,6 +28,9 @@ Dokumen ini memuat catatan teknis perbaikan, peningkatan keamanan, perubahan UI/
 1. **Aset & Templat Autentikasi** (`powerdnsadmin/static/img/`, `templates/login.html`, `register.html`, `1login-asli.html`, `1register.html`, `2login.html`–`9login.html`)
    - Mem-porting seluruh varian tema login/register & aset logo kustom ke basis `upstream/dev`.
    - Menyertakan `{% include 'includes/theme_bootstrap.html' %}` sebelum stylesheet, memperbarui endpoint ke `oauth.*` & `saml.saml_login`, menambahkan dukungan OTP dua tahap (`otp_required`, `#otptoken`, `Verify`, `restart=1`), dan menghapus referensi bundle `js_validation` yang sudah dihilangkan upstream.
+2. **Target OS Minimum, Branch Default & CI/CD GitHub Actions** (`README.md`, `docs/wiki/install/`, `.github/workflows/`, `.github/dependabot.yml`)
+   - Menjadikan **`main`** (identik dengan `202612-alsyundawy`) sebagai branch default repositori sambil mempertahankan lini `0.4.6-alsyundawy` di branch `master`, serta menetapkan target OS host minimum **Ubuntu 24.04 LTS** dan **Debian 12** (`Python 3.12–3.14`, `Node.js 24 LTS`, `Yarn 4.19.0`).
+   - Memperbarui `build-and-publish.yml` (`alsyundawy/pda-legacy` + guard secret Docker Hub), `tests.yml`, `mega-linter.yml` (`DEFAULT_BRANCH: main`, `DEBIAN_VERSION=13.7`), `dependabot.yml`, dan `dependabot-cve-label.yml`, serta mem-porting `codacy.yml`, `jekyll-gh-pages.yml`, `super-linter.yml`, dan konfigurasi linter (`pyproject.toml`, `setup.cfg`, `.hadolint.yaml`, `.markdownlint.json`, `.yamllint.yml`).
 
 ---
 

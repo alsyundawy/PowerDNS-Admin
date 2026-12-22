@@ -7,13 +7,9 @@ First setup your database accordingly:
 
 ### Install required packages for building python libraries from requirements.txt file
 
-For Debian 11 (bullseye) and above:
+For Debian 12 (bookworm), Ubuntu 24.04 LTS (noble), and above (older systems are not supported on this release):
 ```bash
-sudo apt install -y python3-dev git libsasl2-dev libldap2-dev python3-venv libmariadb-dev pkg-config build-essential curl libpq-dev
-```
-Older systems might also need the following:
-```bash
-sudo apt install -y libssl-dev libxml2-dev libxslt1-dev libxmlsec1-dev libffi-dev apt-transport-https virtualenv
+sudo apt install -y python3-dev git libsasl2-dev libldap2-dev python3-venv libmariadb-dev pkg-config build-essential curl libpq-dev libssl-dev libxml2-dev libxslt1-dev libxmlsec1-dev libffi-dev
 ```
 
 ### Install Node.js and enable Yarn
@@ -30,9 +26,9 @@ The project pins Yarn 4 in `package.json`; Corepack selects that version automat
 _**Note:**_ Please adjust `/opt/web/powerdns-admin` to your local web application directory
 
 ```bash
-git clone https://github.com/PowerDNS-Admin/PowerDNS-Admin.git /opt/web/powerdns-admin
+git clone https://github.com/alsyundawy/PowerDNS-Admin.git /opt/web/powerdns-admin
 cd /opt/web/powerdns-admin
-python3 -mvenv ./venv
+python3 -m venv ./venv
 ```
 
 Activate your python3 environment and install libraries:

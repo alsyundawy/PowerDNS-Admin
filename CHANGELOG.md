@@ -19,7 +19,11 @@
 ### Custom UI, Branding & Documentation
 
 -   **Authentication Themes & Endpoint Alignment** (`powerdnsadmin/templates/login.html`, `register.html`, `1login-asli.html`, `1register.html`, `2login.html`–`9login.html`, `static/img/`): Ported custom branding images and standalone glassmorphism login/register pages, inserted early `includes/theme_bootstrap.html`, updated OAuth/SAML endpoints to `oauth.*` and `saml.saml_login`, added two-step `otp_required` verification (`#otptoken`, `Verify`, `restart=1`), and removed obsolete `js_validation` asset references.
--   **Documentation & Branch Topology** (`README.md`, `CHANGELOG.md`, `docnote/changelog.md`, `powerdnsadmin/VERSION`): Documented `202612-dev`, `202612-alsyundawy`, `main`, and legacy `master` (`0.4.6-alsyundawy`).
+
+### Platform, CI/CD & Documentation
+
+-   **Default Branch & Minimum OS Target** (`README.md`, `docs/wiki/install/{General,Running-PowerDNS-Admin-on-Ubuntu-or-Debian}.md`, `powerdnsadmin/VERSION`): Switched repository default branch to `main` (`2026.12-alsyundawy`), documented **minimum Ubuntu `24.04 LTS` and Debian `12`** (`Python 3.12–3.14`, `Node.js 24 LTS`, `Yarn 4.19.0`) host requirements alongside legacy `master` (`0.4.6-alsyundawy`).
+-   **GitHub Actions Synchronization** (`.github/workflows/*`, `.github/dependabot.yml`): Enabled `tests.yml`, `codeql-analysis.yml`, and `build-and-publish.yml` (`alsyundawy/pda-legacy`, gated Docker Hub auth) for `alsyundawy/PowerDNS-Admin` on `main` / `202612-*`; updated `mega-linter.yml` (`DEFAULT_BRANCH: main`, `DEBIAN_VERSION=13.7`), `dependabot.yml` (`target-branch: main`), and `dependabot-cve-label.yml`; ported `codacy.yml`, `jekyll-gh-pages.yml`, and `super-linter.yml` (`VALIDATE_PYTHON_RUFF` / `VALIDATE_PYTHON_FLAKE8` + `pyproject.toml` / `setup.cfg` / `.markdownlint.json` / `.yamllint.yml` / `.hadolint.yaml`).
 
 ## [2026.11.3] - 2026-11-29
 
