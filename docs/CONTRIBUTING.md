@@ -73,7 +73,7 @@ Some general tips for engaging here on GitHub:
 * In most cases, it is not necessary to add a changelog entry: A maintainer will take care of this when the PR is merged. (This helps avoid merge conflicts resulting from multiple PRs being submitted simultaneously.)
 
 * All code submissions should meet the following criteria:
-  * Python syntax is valid for Python 3.12 and later
+  * Python syntax is valid for Python 3.11 and later
   * Regular expressions use raw strings (`r'...'`) or raw f-strings
       (`rf'...'`), with `re.escape()` for interpolated literal values
   * Invalid escape-sequence warnings are rejected by running

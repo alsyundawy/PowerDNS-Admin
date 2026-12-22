@@ -1,7 +1,7 @@
 # ⚡ PowerDNS-Admin — Modified by Alsyundawy
 
 [![Version](https://img.shields.io/badge/version-2026.12--alsyundawy-brightgreen?style=for-the-badge)](https://github.com/alsyundawy/PowerDNS-Admin/releases)
-[![Python](https://img.shields.io/badge/python-3.12--3.14-3776ab?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-3.11--3.14-3776ab?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Node.js](https://img.shields.io/badge/node.js-24%20LTS%20%7C%20Yarn%204.19-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Platform](https://img.shields.io/badge/OS-Debian%20%3E%3D12%20%7C%20Ubuntu%20%3E%3D24.04-e95420?style=for-the-badge&logo=linux&logoColor=white)](docs/wiki/install/Running-PowerDNS-Admin-on-Ubuntu-or-Debian.md)
 [![Latest Release](https://img.shields.io/github/v/release/alsyundawy/PowerDNS-Admin?style=for-the-badge&logo=github)](https://github.com/alsyundawy/PowerDNS-Admin/releases)
@@ -27,7 +27,7 @@
 
 > **Languages / Bahasa:** English Documentation (`README.md`, [Wiki](docs/wiki/README.md), [CHANGELOG.md](CHANGELOG.md)) | [Catatan Teknis & Changelog Bahasa Indonesia (`docnote/changelog.md`)](docnote/changelog.md)
 
-A **modern, secure, and feature-rich** Web Management Interface for [PowerDNS Authoritative Server (`5.0` / `5.1`)](https://www.powerdns.com/), built on upstream `PowerDNS-Admin` `dev` (`DEV-2026.11.4` / `89bb5a1c`) with updated Python (`3.12`–`3.14`) and Yarn `4.19.0` dependencies, `jQuery 4.1.0` & `bcrypt 5.1.0` compatibility hardening, **AdminLTE `4.10.5` + Bootstrap `5.3.9` + Font Awesome `7.3.1` + DataTables `3.1.8`** dark/light UI, and custom **Alsyundawy** authentication themes — specifically targeting **minimum Ubuntu `24.04 LTS` and Debian `12`** (and Debian `13.7` containers), maintained by **[@alsyundawy](https://github.com/alsyundawy)**.
+A **modern, secure, and feature-rich** Web Management Interface for [PowerDNS Authoritative Server (`5.0` / `5.1`)](https://www.powerdns.com/), built on upstream `PowerDNS-Admin` `dev` (`DEV-2026.11.4` / `89bb5a1c`) with updated Python (`3.11`–`3.14`) and Yarn `4.19.0` dependencies, `jQuery 4.1.0` & `bcrypt 5.1.0` compatibility hardening, **AdminLTE `4.10.5` + Bootstrap `5.3.9` + Font Awesome `7.3.1` + DataTables `3.1.8`** dark/light UI, and custom **Alsyundawy** authentication themes — specifically targeting **minimum Ubuntu `24.04 LTS` and Debian `12`** (and Debian `13.7` containers), maintained by **[@alsyundawy](https://github.com/alsyundawy)**.
 
 ---
 
@@ -40,7 +40,7 @@ A **modern, secure, and feature-rich** Web Management Interface for [PowerDNS Au
 | 🛡️ **Security**        | Staged 160-bit TOTP Enrollment (`otp_pending_secret`) & Replay Protection, Role-Based Access Control (`Administrator`, `Operator`, `User`), API Key Isolation, Fail-Closed `SECRET_KEY` / `SALT` Checks, CodeQL/Codacy Clean   |
 | 📊 **Monitoring**      | Classic & Parallel Client-Rendered Dashboard v2 (`DataTables 3.1.8`), Activity History, System Activity History, API Audit History, Zone Change Logs, Stateless `/healthcheck` Readiness                                       |
 | ⚡ **Automation**      | RESTful API (`/api/v1/*`) with Swagger Spec, DynDNS 2 Protocol (`/nic/update`), Multi-Stage Debian Docker & Compose Stack (`MySQL 8.4` / `PostgreSQL` / `SQLite`)                                                               |
-| 🐧 **Platform Target** | **Minimum Ubuntu `24.04 LTS` / Debian `12`** (containerized on Debian `13.7`), Python `3.12`–`3.14`, Node.js `24 LTS` (`yarn@4.19.0`), `Flask 3.1.3`, `SQLAlchemy 2.1.10`, `AdminLTE 4.10.5`, `Bootstrap 5.3.9`, `jQuery 4.1.0` |
+| 🐧 **Platform Target** | **Minimum Ubuntu `24.04 LTS` / Debian `12`** (containerized on Debian `13.7`), Python `3.11`–`3.14`, Node.js `24 LTS` (`yarn@4.19.0`), `Flask 3.1.3`, `SQLAlchemy 2.1.10`, `AdminLTE 4.10.5`, `Bootstrap 5.3.9`, `jQuery 4.1.0` |
 
 ---
 
@@ -49,7 +49,7 @@ A **modern, secure, and feature-rich** Web Management Interface for [PowerDNS Au
 | Branch                  | Target Base & Purpose                                                                                                                                   |
 | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **`main`** _(Default)_  | Identical to `202612-alsyundawy`: latest upstream `dev` (`89bb5a1c`) + upgraded stack + Alsyundawy login/register themes, branding, CI workflows & docs |
-| **`202612-alsyundawy`** | Active `2026.12-alsyundawy` feature/customization branch (`Python 3.12–3.14`, **min. Ubuntu 24.04 / Debian 12**, `AdminLTE 4.10.5`, `jQuery 4.1.0`)      |
+| **`202612-alsyundawy`** | Active `2026.12-alsyundawy` feature/customization branch (`Python 3.11–3.14`, **min. Ubuntu 24.04 / Debian 12**, `AdminLTE 4.10.5`, `jQuery 4.1.0`)      |
 | **`202612-dev`**        | Clean mirror of `upstream/dev` (`89bb5a1c`) + updated Python/npm manifests & `jQuery 4.1.0` / `bcrypt 5.1.0` compatibility fixes                         |
 | **`master`**            | Preserved legacy maintenance line anchored to **`0.4.6-alsyundawy`** (Python `>= 3.10`, `SQLAlchemy 2.0.59`, `AdminLTE 4.10.4`)                         |
 | **`release/*`**         | Immutable release branch snapshots matching GitHub releases (`release/0.4.2-alsyundawy` through `release/0.4.6-alsyundawy`)                            |
@@ -58,7 +58,7 @@ A **modern, secure, and feature-rich** Web Management Interface for [PowerDNS Au
 
 ## 📦 Installation & Setup Instructions
 
-> **Minimum Host Requirements (`main` / `2026.12-alsyundawy`):** **Ubuntu `24.04 LTS` (Noble)** or **Debian `12` (Bookworm)** and newer, **Python `3.12`–`3.14`** (`>=3.12,<3.15`), **Node.js `24 LTS`** with Corepack (`yarn@4.19.0`), and **PowerDNS Authoritative Server `5.0` / `5.1`**. See [`app-support.json`](app-support.json) and [`browser-support.json`](browser-support.json).
+> **Minimum Host Requirements (`main` / `2026.12-alsyundawy`):** **Ubuntu `24.04 LTS` (Noble)** or **Debian `12` (Bookworm)** and newer, **Python `3.11`–`3.14`** (`>=3.11,<3.15`), **Node.js `24 LTS`** with Corepack (`yarn@4.19.0`), and **PowerDNS Authoritative Server `5.0` / `5.1`**. See [`app-support.json`](app-support.json) and [`browser-support.json`](browser-support.json).
 
 ### Option 1 — Docker _(Recommended)_
 
@@ -90,7 +90,7 @@ export SALT="$(python3 -c 'import bcrypt; print(bcrypt.gensalt().decode())')"
 docker compose -f docker/docker-compose.yml up --build -d
 ```
 
-### Option 3 — Manual Setup (**Ubuntu >= 24.04 / Debian >= 12**, Python `>= 3.12`, Node.js `24`)
+### Option 3 — Manual Setup (**Ubuntu >= 24.04 / Debian >= 12**, Python `>= 3.11`, Node.js `24`)
 
 ```bash
 # 1. Install OS packages (Debian >= 12 / Ubuntu >= 24.04)
@@ -166,7 +166,7 @@ PowerDNS-Admin supports configuration via environment variables, `_FILE` secrets
 
 ### 🚀 [2026.12-alsyundawy] — 2026-12-22
 
-> Synced with upstream `PowerDNS-Admin/PowerDNS-Admin` `dev` (`DEV-2026.11.4` / `89bb5a1c`) as default branch `main` (`202612-alsyundawy`), targeting **minimum Ubuntu `24.04 LTS` and Debian `12`** (`Python 3.12–3.14`, `Node.js 24 LTS`, `Yarn 4.19.0`), updated Python/frontend dependencies, `jQuery 4.1.0` & `bcrypt 5.1.0` compatibility fixes, ported custom auth themes, and synced GitHub Actions CI/CD.
+> Synced with upstream `PowerDNS-Admin/PowerDNS-Admin` `dev` (`DEV-2026.11.4` / `89bb5a1c`) as default branch `main` (`202612-alsyundawy`), targeting **minimum Ubuntu `24.04 LTS` and Debian `12`** (`Python 3.11–3.14`, `Node.js 24 LTS`, `Yarn 4.19.0`), updated Python/frontend dependencies, `jQuery 4.1.0` & `bcrypt 5.1.0` compatibility fixes, ported custom auth themes, and synced GitHub Actions CI/CD.
 
 - **Platform & Stack Upgrade (`requirements.txt`, `package.json`)** — Upgraded `Authlib==1.9.12`, `PyYAML==6.0.5`, `SQLAlchemy==2.1.10`, `bcrypt==5.1.0`, `cryptography==51.0.1`, `packageManager: yarn@4.19.0`, `admin-lte@4.10.5`, `bootstrap@5.3.9`, `@fortawesome/fontawesome-free@7.3.1`, `datatables.net@3.1.8`, `datatables.net-bs5@3.1.8`, `datatables.net-plugins@3.1.5`, `jquery@4.1.0`, `jquery-validation@1.22.1`, `jtimeout@3.2.0`, and `knockout@3.5.3` targeting **Ubuntu `>= 24.04` / Debian `>= 12`**.
 - **jQuery `4.1.0` & bcrypt `5.1.0` Compatibility Fixes** — Replaced removed `jQuery.parseJSON(...)` with `_parseErrorMessage(jqXHR)` using native `JSON.parse` / `jqXHR.responseJSON`, migrated `.bind()` / `.unbind()` calls to `.on()` / `.off()`, and bounded bcrypt UTF-8 inputs in `models/user.py` & `models/api_key.py` to `[:72]` bytes so passwords up to 256 characters do not raise `ValueError`.

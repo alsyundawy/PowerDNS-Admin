@@ -224,8 +224,8 @@ regressions before a tag: `/healthcheck`, `/ping`, `/api`, `/swagger`, login
 page rendering, local login/logout, anonymous redirects from protected pages,
 admin/operator page loads after reorganizations, dashboard v2 domains JSON
 without a PowerDNS refresh, and footer/`powerdnsadmin/VERSION` consistency.
-GitHub Actions runs unit tests on the oldest and newest supported Pythons
-(3.12 and 3.14) and runs smoke once on Python 3.13. To run only the smoke
+GitHub Actions runs unit tests on supported Pythons from 3.11 upward
+(3.11, 3.12, and 3.14) and runs smoke once on Python 3.13. To run only the smoke
 suite in Docker:
 
 ```console
