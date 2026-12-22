@@ -355,7 +355,7 @@
             modal.find('.modal-body p').text(info);
             showModal(modal);
 
-            $("#button_delete_confirm").unbind().one('click', function (e) {
+            $("#button_delete_confirm").off("click").one('click', function (e) {
                 table.row(nRow).remove().draw();
                 detectUnsavedChanges(table);
                 hideModal(modal);
@@ -408,8 +408,8 @@
             var info = "Are you sure you want to apply your changes?";
             modal.find('.modal-body p').text(info);
 
-            // following unbind("click") is to avoid multiple times execution
-            modal.find('#button_apply_confirm').unbind("click").click(function () {
+            // Remove prior click listeners to avoid duplicate confirmation submissions
+            modal.find('#button_apply_confirm').off("click").on("click", function () {
                 var data = {'serial': serial, 'record': getTableData(table), '_csrf_token': '{{ csrf_token() }}'};
                 applyRecordChanges(data, domain);
                 hideModal(modal);

@@ -182,13 +182,13 @@ let AuthenticationSettingsModel = function (user_data, api_url, csrf_token, sele
 
     self.setupListeners = function () {
         if ('onhashchange' in window) {
-            $(window).bind('hashchange', self.onHashChange);
+            $(window).on('hashchange', self.onHashChange);
         }
     }
 
     self.destroyListeners = function () {
         if ('onhashchange' in window) {
-            $(window).unbind('hashchange', self.onHashChange);
+            $(window).off('hashchange', self.onHashChange);
         }
     }
 

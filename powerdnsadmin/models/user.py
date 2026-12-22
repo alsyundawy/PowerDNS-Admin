@@ -366,14 +366,15 @@ class User(db.Model):
             return None
 
         pw = plain_text_password if plain_text_password else self.plain_text_password
-        return bcrypt.hashpw(pw.encode('utf-8'), bcrypt.gensalt())
+        # bcrypt 5.x rejects secrets over 72 bytes instead of truncating like 4.x.
+        return bcrypt.hashpw(pw.encode('utf-8')[:72], bcrypt.gensalt())
 
     def check_password(self, hashed_password):
         # Check hashed password. Using bcrypt, the salt is saved into the hash itself
         # Never authenticate an empty password, including against a legacy
         # blank-password hash. GUI and Basic-authenticated routes share this.
         if getattr(self, 'plain_text_password', None):
-            return bcrypt.checkpw(self.plain_text_password.encode('utf-8'),
+            return bcrypt.checkpw(self.plain_text_password.encode('utf-8')[:72],
                                   hashed_password.encode('utf-8'))
         return False
 

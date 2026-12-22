@@ -154,12 +154,12 @@
             modal.find('.modal-body p').text(info);
             showModal(modal);
 
-            $("#button_delete_confirm").unbind().one('click', function (e) {
+            $("#button_delete_confirm").off("click").one('click', function (e) {
                 table.row(nRow).remove().draw();
                 hideModal(modal);
             });
 
-            $("#button_delete_cancel").unbind().one('click', function (e) {
+            $("#button_delete_cancel").off("click").one('click', function (e) {
                 hideModal(modal);
             });
         });
@@ -207,8 +207,8 @@
             var info = "Are you sure you want to apply your changes?";
             modal.find('.modal-body p').text(info);
 
-            // following unbind("click") is to avoid multiple times execution
-            modal.find('#button_apply_confirm').unbind("click").click(function () {
+            // Remove prior click listeners to avoid duplicate confirmation submissions
+            modal.find('#button_apply_confirm').off("click").on("click", function () {
                 var data = getTableData(table);
                 applyChanges({
                     '_csrf_token': '{{ csrf_token() }}',

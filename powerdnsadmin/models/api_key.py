@@ -110,14 +110,15 @@ class ApiKey(db.Model):
         # cryptographically secure fashion, as this then makes
         # expendable as an exception the otherwise vital protection of
         # proper salting as provided by bcrypt.gensalt().
-        return bcrypt.hashpw(pw.encode('utf-8'),
+        # bcrypt 5.x rejects secrets over 72 bytes instead of truncating like 4.x.
+        return bcrypt.hashpw(pw.encode('utf-8')[:72],
                              current_app.config.get('SALT').encode('utf-8'))
 
     def check_password(self, hashed_password):
         # Check hashed password. Using bcrypt,
         # the salt is saved into the hash itself
         if self.plain_text_password:
-            return bcrypt.checkpw(self.plain_text_password.encode('utf-8'),
+            return bcrypt.checkpw(self.plain_text_password.encode('utf-8')[:72],
                                   hashed_password.encode('utf-8'))
         return False
 

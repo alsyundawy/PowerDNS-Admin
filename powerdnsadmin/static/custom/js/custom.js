@@ -483,6 +483,23 @@ function clearDualListSelection(target) {
     }
 }
 
+function _parseErrorMessage(jqXHR) {
+    if (jqXHR && jqXHR.responseJSON && jqXHR.responseJSON.msg) {
+        return jqXHR.responseJSON.msg;
+    }
+    if (jqXHR && jqXHR.responseText) {
+        try {
+            var parsed = JSON.parse(jqXHR.responseText);
+            if (parsed && parsed.msg) {
+                return parsed.msg;
+            }
+        } catch (_e) {
+            // Fall through when backend returns non-JSON error text.
+        }
+    }
+    return (jqXHR && jqXHR.statusText) || "Request failed";
+}
+
 function applyChanges(data, url, showResult, refreshPage) {
     $.ajax({
         type : "POST",
@@ -504,8 +521,7 @@ function applyChanges(data, url, showResult, refreshPage) {
 
         error : function(jqXHR, status) {
             console.log(jqXHR);
-            var responseJson = jQuery.parseJSON(jqXHR.responseText);
-            showErrorModal(responseJson['msg']);
+            showErrorModal(_parseErrorMessage(jqXHR));
         }
     });
 }
@@ -531,8 +547,7 @@ function applyRecordChanges(data, domain) {
 
         error : function(jqXHR, status) {
             console.log(jqXHR);
-            var responseJson = jQuery.parseJSON(jqXHR.responseText);
-            showErrorModal(responseJson['msg']);
+            showErrorModal(_parseErrorMessage(jqXHR));
         }
     });
 }

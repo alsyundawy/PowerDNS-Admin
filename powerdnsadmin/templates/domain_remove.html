@@ -73,7 +73,7 @@
             var domain = $("#domainid option:selected").text();
             var info = "Are you sure you want to delete the zone " + domain + "?";
             modal.find('.modal-body p').text(info);
-            modal.find('#button_delete_confirm').click(function () {
+            modal.find('#button_delete_confirm').off('click').on('click', function () {
                 $.post($SCRIPT_ROOT + '/domain/remove', {
                     '_csrf_token': '{{ csrf_token() }}',
                     'domainid': domain,
@@ -83,7 +83,7 @@
                 hideModal(modal);
             })
             showModal(modal);
-            $("#button_delete_cancel").unbind().one('click', function (e) {
+            $("#button_delete_cancel").off("click").one('click', function (e) {
                 hideModal(modal);
             });
         });
