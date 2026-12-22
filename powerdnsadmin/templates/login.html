@@ -1025,22 +1025,7 @@
             </div>
           </div>
 
-          {% if SETTING.get('otp_field_enabled') %}
-          <div class="field form-group">
-            <label for="otptoken" class="sr-only">OTP Token</label>
-            <div class="input-icon-wrapper">
-              <i class="fas fa-key input-icon" aria-hidden="true"></i>
-              <input
-                id="otptoken"
-                name="otptoken"
-                type="text"
-                class="input form-control"
-                placeholder="OTP token (if enabled)"
-                autocomplete="one-time-code"
-                maxlength="12">
-            </div>
-          </div>
-          {% endif %} {% if SETTING.get('ldap_enabled') and
+          {% if SETTING.get('ldap_enabled') and
           SETTING.get('local_db_enabled') %}
           <div class="field form-group">
             <label for="auth_method_select" class="sr-only"
