@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    {% include 'includes/theme_bootstrap.html' %}
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Log In - {{ SITE_NAME }}</title>
+    <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <meta http-equiv="refresh" content="{{ 60 * SETTING.get('session_timeout') }}">
+    {% assets "css_login" -%}
+        <link rel="stylesheet" href="{{ ASSET_URL }}">
+    {%- endassets %}
+    {% if SETTING.get('custom_css') %}
+        <link rel="stylesheet" href="/static/custom/{{ SETTING.get('custom_css') }}">
+    {% endif %}
+</head>
+<body class="hold-transition login-page">
+<div class="login-box">
+    <div class="card card-outline card-primary shadow">
+        <div class="card-header text-center">
+            <a href="{{ url_for('index.index') }}" class="h3">
+                {% if SETTING.get('site_name') %}
+                    {{ SITE_NAME }}
+                {% else %}
+                    <b>PowerDNS</b>-Admin
+                {% endif %}
+            </a>
+        </div>
+        <div class="card-body login-card-body">
+            {% if error %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    {{ error }}
+                </div>
+            {% endif %}
+            {% if SETTING.get('ldap_enabled') or SETTING.get('local_db_enabled') %}
+                <form action="{{ url_for('index.login') }}" method="post" class="needs-validation" novalidate>
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    {% if otp_required %}
+                        <p class="login-box-msg">Enter the authentication code for {{ username }}.</p>
+                        <div class="mb-3">
+                            <label class="visually-hidden" for="otptoken">OTP Token</label>
+                            <input type="text" class="form-control" placeholder="OTP Token" name="otptoken" id="otptoken"
+                                   inputmode="numeric" autocomplete="one-time-code" required autofocus>
+                            <div class="invalid-feedback">Please input your OTP token.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Verify</button>
+                        <a href="{{ url_for('index.login', restart=1) }}" class="btn btn-link w-100">
+                            Sign in as a different user
+                        </a>
+                    {% else %}
+                    <div class="mb-3">
+                        <input type="text" class="form-control" placeholder="Username" name="username"
+                               required
+                               autofocus
+                               {% if username %}value="{{ username }}" {% endif %}>
+                    </div>
+                    <div class="mb-3">
+                        <input type="password" class="form-control" placeholder="Password" name="password"
+                               required
+                               {% if password %}value="{{ password }}" {% endif %}>
+                    </div>
+                    {% if SETTING.get('otp_field_enabled') %}
+                        <div class="mb-3">
+                            <input type="otptoken" class="form-control" placeholder="OTP Token" name="otptoken"
+                                   autocomplete="off">
+                        </div>
+                    {% endif %}
+                    {% if SETTING.get('ldap_enabled') and SETTING.get('local_db_enabled') %}
+                        <div class="mb-3">
+                            <select class="form-select" name="auth_method">
+                                <option value="LOCAL">
+                                    LOCAL Authentication
+                                </option>
+                                {% if SETTING.get('login_ldap_first') %}
+                                    <option value="LDAP" selected="selected">
+                                        LDAP Authentication
+                                    </option>
+                                {% else %}
+                                    <option value="LDAP">
+                                        LDAP Authentication
+                                    </option>
+                                {% endif %}
+                            </select>
+                        </div>
+                    {% elif SETTING.get('ldap_enabled') and not SETTING.get('local_db_enabled') %}
+                        <div class="form-group">
+                            <input type="hidden" name="auth_method" value="LDAP">
+                        </div>
+                    {% elif SETTING.get('local_db_enabled') and not SETTING.get('ldap_enabled') %}
+                        <div class="form-group">
+                            <input type="hidden" name="auth_method" value="LOCAL">
+                        </div>
+                    {% else %}
+                        <div class="form-group">
+                            <input type="hidden" name="auth_method" value="LOCAL">
+                        </div>
+                    {% endif %}
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" name="remember" id="remember">
+                                <label class="form-check-label" for="remember">
+                                    Remember Me
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <button type="submit" class="btn btn-primary w-100">Sign In</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </form>
+            {% endif %}
+            {% if not otp_required and (SETTING.get('google_oauth_enabled') or SETTING.get('github_oauth_enabled') or SETTING.get('oidc_oauth_enabled') or SETTING.get('azure_oauth_enabled')) %}
+                <div class="social-auth-links text-center d-grid gap-2 mt-3">
+                    {% if SETTING.get('ldap_enabled') or SETTING.get('local_db_enabled') %}
+                        <p class="mb-1">- OR -</p>
+                    {% endif %}
+                    {% if SETTING.get('oidc_oauth_enabled') %}
+                        <a href="{{ url_for('oauth.oidc_login') }}"
+                           class="btn w-100 btn-outline-secondary">
+                            <i class="fa-brands fa-openid"></i>
+                            Sign in using OpenID Connect
+                        </a>
+                    {% endif %}
+                    {% if SETTING.get('github_oauth_enabled') %}
+                        <a href="{{ url_for('oauth.github_login') }}"
+                           class="btn w-100 btn-dark">
+                            <i class="fa-brands fa-github"></i>
+                            Sign in using Github
+                        </a>
+                    {% endif %}
+                    {% if SETTING.get('google_oauth_enabled') %}
+                        <a href="{{ url_for('oauth.google_login') }}"
+                           class="btn w-100 btn-danger">
+                            <i class="fa-brands fa-google"></i>
+                            Sign in using Google
+                        </a>
+                    {% endif %}
+                    {% if SETTING.get('azure_oauth_enabled') %}
+                        <a href="{{ url_for('oauth.azure_login') }}"
+                           class="btn w-100 btn-primary">
+                            <i class="fa-brands fa-windows"></i>
+                            Sign in using Microsoft Azure
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+            {% if saml_enabled and not otp_required %}
+                <a href="{{ url_for('saml.saml_login') }}">
+                    SAML login
+                </a>
+            {% endif %}
+            {% if SETTING.get('signup_enabled') and not otp_required %}
+                <br>
+                <a href="{{ url_for('index.register') }}" class="text-center">
+                    Create an account
+                </a>
+                {% if SETTING.get('verify_user_email') %}
+                    <br/>
+                    <a href="{{ url_for('index.resend_confirmation_email') }}" class="text-center">
+                        Resend confirmation email
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+        <!-- /.card-body -->
+    </div>
+    <!-- /.card -->
+</div>
+<!-- /.login-box -->
+<div class="text-center pt-3">
+    <p>Powered by <a href="https://alsyundawy.com" target="_blank">PowerDNS-Admin Modified By Alsyundawy</a></p>
+</div>
+{% assets "js_login" -%}
+    <script src="{{ ASSET_URL }}"></script>
+{%- endassets %}
+</body>
+</html>

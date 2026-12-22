@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+## [2026.12-alsyundawy] — 2026-12-22
+
+> Synced with upstream `PowerDNS-Admin/PowerDNS-Admin` `dev` (`89bb5a1c`, `DEV-2026.11.4`), aligned on branch `202612-alsyundawy` and `main` (while preserving legacy `0.4.6-alsyundawy` on `master`), upgraded Python and Yarn 4 dependencies, added jQuery 4.1.0 and bcrypt 5.1.0 runtime compatibility guards, and ported `alsyundawy` custom authentication themes and branding assets.
+
+### Dependencies & Stack Modernization
+
+-   **Python (`requirements.txt`)**: Updated `Authlib==1.9.12`, `PyYAML==6.0.5`, `SQLAlchemy==2.1.10`, `bcrypt==5.1.0`, and `cryptography==51.0.1` alongside upstream Flask `3.1.3`, Flask-SQLAlchemy `3.1.1`, Flask-Migrate `4.1.0`, Flask-Session `0.8.0`, and psycopg `3.3.9`.
+-   **Frontend (`package.json`)**: Updated `packageManager` to `yarn@4.19.0`, `admin-lte` to `4.10.5`, `datatables.net` / `datatables.net-bs5` to `3.1.8` (retaining `datatables.net-plugins` `3.1.5`), `jquery` to `4.1.0`, `jquery-validation` to `1.22.1`, `jtimeout` to `3.2.0`, and `knockout` to `3.5.3` with `@fortawesome/fontawesome-free` `7.3.1` and `bootstrap` `5.3.9`.
+
+### Compatibility & Bug Fixes
+
+-   **jQuery 4.1.0 Migration** (`powerdnsadmin/static/custom/js/custom.js`, `app-authentication-settings-editor.js`, `templates/domain.html`, `templates/domain_remove.html`, `templates/zone_template/edit.html`): Replaced removed `jQuery.parseJSON(...)` calls with a safe native `JSON.parse` / `jqXHR.responseJSON` `_parseErrorMessage(jqXHR)` helper, and migrated deprecated `.bind()` / `.unbind()` listeners to `.on()` / `.off()`.
+-   **bcrypt 5.1.0 72-Byte Secret Guard** (`powerdnsadmin/models/user.py`, `models/api_key.py`): Bounded UTF-8 password/key inputs passed to `bcrypt.hashpw` and `bcrypt.checkpw` to `[:72]` bytes so passwords up to `_PASSWORD_LIMIT` (`256`) continue matching 4.x truncation behavior without raising `ValueError`.
+
+### Custom UI, Branding & Documentation
+
+-   **Authentication Themes & Endpoint Alignment** (`powerdnsadmin/templates/login.html`, `register.html`, `1login-asli.html`, `1register.html`, `2login.html`–`9login.html`, `static/img/`): Ported custom branding images and standalone glassmorphism login/register pages, inserted early `includes/theme_bootstrap.html`, updated OAuth/SAML endpoints to `oauth.*` and `saml.saml_login`, added two-step `otp_required` verification (`#otptoken`, `Verify`, `restart=1`), and removed obsolete `js_validation` asset references.
+-   **Documentation & Branch Topology** (`README.md`, `CHANGELOG.md`, `docnote/changelog.md`, `powerdnsadmin/VERSION`): Documented `202612-dev`, `202612-alsyundawy`, `main`, and legacy `master` (`0.4.6-alsyundawy`).
+
 ## [2026.11.3] - 2026-11-29
 
 ### Security

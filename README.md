@@ -1,61 +1,70 @@
-# PowerDNS-Admin
+# ⚡ PowerDNS-Admin — Modified by Alsyundawy (`2026.12-alsyundawy`)
 
-A web interface for PowerDNS with advanced features.
+[![Version](https://img.shields.io/badge/version-2026.12--alsyundawy-brightgreen?style=for-the-badge)](https://github.com/alsyundawy/PowerDNS-Admin/releases)
+[![Latest Release](https://img.shields.io/github/v/release/alsyundawy/PowerDNS-Admin?style=for-the-badge&logo=github)](https://github.com/alsyundawy/PowerDNS-Admin/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12--3.14-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
-### Development status
+[![Python tests](https://github.com/alsyundawy/PowerDNS-Admin/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/alsyundawy/PowerDNS-Admin/actions/workflows/tests.yml)
+[![CodeQL](https://github.com/alsyundawy/PowerDNS-Admin/actions/workflows/codeql-analysis.yml/badge.svg?branch=main)](https://github.com/alsyundawy/PowerDNS-Admin/actions/workflows/codeql-analysis.yml)
 
-[![Python tests](https://github.com/PowerDNS-Admin/PowerDNS-Admin/actions/workflows/tests.yml/badge.svg?branch=dev)](https://github.com/PowerDNS-Admin/PowerDNS-Admin/actions/workflows/tests.yml)
-[![CodeQL](https://github.com/PowerDNS-Admin/PowerDNS-Admin/actions/workflows/codeql-analysis.yml/badge.svg?branch=dev)](https://github.com/PowerDNS-Admin/PowerDNS-Admin/actions/workflows/codeql-analysis.yml)
-[![Docker Image](https://github.com/PowerDNS-Admin/PowerDNS-Admin/actions/workflows/build-and-publish.yml/badge.svg?branch=dev)](https://github.com/PowerDNS-Admin/PowerDNS-Admin/actions/workflows/build-and-publish.yml)
+> **Languages / Documentation:** English Documentation (`README.md`, [Wiki](docs/wiki/), [CHANGELOG.md](CHANGELOG.md)) | [Catatan Teknis & Changelog Bahasa Indonesia (`docnote/changelog.md`)](docnote/changelog.md)
+
+A **modern, security-hardened** Web Management Interface for [PowerDNS](https://www.powerdns.com/), tracking upstream `PowerDNS-Admin` `dev` (`DEV-2026.11.4` / commit `89bb5a1c`) with updated Python & Yarn 4 dependencies, `jQuery 4.1.0` & `bcrypt 5.1.0` compatibility guards, and custom **Alsyundawy** authentication themes — maintained by **[@alsyundawy](https://github.com/alsyundawy)**.
+
+---
+
+## Branch Topology
+
+| Branch | Purpose |
+| :--- | :--- |
+| `main` / `202612-alsyundawy` | Modern upstream base + dependency updates (`SQLAlchemy 2.1.10`, `Authlib 1.9.12`, `bcrypt 5.1.0`, `AdminLTE 4.10.5`, `jQuery 4.1.0`, `DataTables 3.1.8`) + custom themes & docs |
+| `202612-dev` | Upstream `dev` (`89bb5a1c`) + updated dependencies and `jQuery 4.1.0` / `bcrypt 5.1.0` compatibility fixes |
+| `master` | Legacy-compatible **`0.4.6-alsyundawy`** maintenance branch (Python `>= 3.10`, `SQLAlchemy 2.0.59`, `AdminLTE 4.10.4`) |
+| `release/*` | Snapshots matching published `*-alsyundawy` GitHub releases (`0.4.2-alsyundawy` through `0.4.6-alsyundawy`) |
+
+---
 
 ## Features
 
--   Forward and reverse zone management
--   Zone templating
--   User management with role-based access control
--   Zone-specific access control
--   Activity logging
--   Authentication:
-    -   Local users
-    -   SAML
-    -   LDAP (OpenLDAP / Active Directory)
-    -   OAuth (Google / GitHub / Microsoft Entra ID / OpenID)
--   Two-factor authentication (TOTP)
--   PDNS service configuration and statistics monitoring
--   DynDNS 2 protocol support
--   Easy IPv6 PTR record editing
--   API for zone and record management
--   Full IDN/Punycode support
+- Forward and reverse zone management (`APL`, `CAA`, `HTTPS`, `PTR`, `SVCB`, `SOA`, `SRV`, `TLSA`, `TXT`, `LUA` helpers + BIND import/export)
+- Classic Dashboard & parallel client-rendered Dashboard v2 (`DataTables 3.1.8` + Bootstrap 5)
+- Zone templating and bulk editing
+- User management with role-based access control (`Administrator`, `Operator`, `User`)
+- Zone-specific access control & API key account scoping
+- Activity, system, and API audit history logging
+- Authentication:
+  - Local users & database/IP throttling
+  - SAML 2.0
+  - LDAP (OpenLDAP / Active Directory)
+  - OAuth / OIDC (Google / GitHub / Microsoft Entra ID / OpenID Connect)
+- Staged Two-Factor Authentication (160-bit TOTP enrollment & replay protection)
+- Custom standalone glassmorphism login/register themes + AdminLTE `4.10.5` & Bootstrap `5.3.9` Light/Dark mode
+- DynDNS 2 protocol support & REST API (`/api/v1/*`)
+- Full IDN/Punycode support
+
+---
 
 ## Compatibility
 
-PowerDNS-Admin is built and tested against the current stable release of
-the PowerDNS Authoritative Server, plus recent prior minor releases.
-Support for versions older than 5.0 has been dropped entirely, even where
-PowerDNS itself continues to backport critical/security fixes to them.
-See [`app-support.json`](app-support.json)
-for the exact PowerDNS, Python, and browser versions supported by the
-current release.
+PowerDNS-Admin is built and tested against the current stable release of the PowerDNS Authoritative Server (`5.0` / `5.1`), Python `>= 3.12,<3.15` (`3.12`–`3.14`), Node.js `24`, Yarn `4.19.0`, PostgreSQL (`psycopg 3.3.9`), and MySQL/MariaDB. See [`app-support.json`](app-support.json) and [`browser-support.json`](browser-support.json) for full runtime and browser support matrices.
+
+---
 
 ## Running PowerDNS-Admin
 
-The quickest way to run PowerDNS-Admin is with Docker. For instructions on installing PowerDNS-Admin directly on your system, please refer to our [installation documentation](docs/wiki/).
+For detailed manual installation instructions (including Python virtualenvs and Yarn 4 asset building), refer to our [installation documentation](docs/wiki/).
 
-### Docker
+### Option 1: Docker
 
-We offer two options for running PowerDNS-Admin with Docker.
+Generate a `SECRET_KEY` (minimum 32 characters) and a valid bcrypt `SALT` (`bcrypt.gensalt()`):
 
-#### Option 1: From Docker Hub
-
-This option is ideal for getting started quickly. Generate a `SECRET_KEY` first. Startup refuses a missing, short, or published `SECRET_KEY`. It must be at least 32 characters. Startup validates `SALT` with bcrypt and refuses a missing or unusable salt. Use `bcrypt.gensalt()` to generate a salt for a new deployment, as shown below.
-
-For an existing deployment, keep its current valid `SALT`: it does not need to be private, and the published salt is accepted with a warning. Changing `SALT` invalidates existing API keys and outstanding email-confirmation links. Keep both configuration values stable across container restarts. See the [environment variables documentation](docs/wiki/configuration/Environment-variables.md) for details.
-
-```
-$ docker pull powerdnsadmin/pda-legacy:latest
-$ export SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
-$ export SALT="$(docker run --rm --entrypoint python powerdnsadmin/pda-legacy:latest -c 'import bcrypt; print(bcrypt.gensalt().decode())')"
-$ docker run -d \
+```bash
+docker pull powerdnsadmin/pda-legacy:latest
+export SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+export SALT="$(docker run --rm --entrypoint python powerdnsadmin/pda-legacy:latest -c 'import bcrypt; print(bcrypt.gensalt().decode())')"
+docker run -d \
     -e SECRET_KEY \
     -e SALT \
     -e SQLALCHEMY_DATABASE_URI='sqlite:////data/powerdns-admin.db' \
@@ -64,51 +73,30 @@ $ docker run -d \
     powerdnsadmin/pda-legacy:latest
 ```
 
-This example explicitly selects SQLite and creates a volume named `pda-data` to persist its database. PowerDNS-Admin does not select a database by default.
+### Option 2: Docker Compose
 
-**Note on image name:** While the image is named `pda-legacy`, it is the current and actively maintained version. The name is a historical artifact.
+See [`docker/docker-compose.yml`](docker/docker-compose.yml) and [`AppSettings.defaults`](powerdnsadmin/lib/settings.py) for environment variable configuration (`SQLALCHEMY_DATABASE_URI` or split `DATABASE_*` variables and `_FILE` secrets). Export `SECRET_KEY` and `SALT` before running:
 
-#### Option 2: Using Docker Compose
+```bash
+docker compose -f docker/docker-compose.yml up --build
+```
 
-This option is recommended if you need to customize the configuration.
+Access PowerDNS-Admin in your browser at `http://localhost:9191`.
 
-1.  **Update the configuration**
-
-    The included Compose configuration starts MySQL and connects PowerDNS-Admin to it automatically. Before deploying, replace the example database passwords in `docker/docker-compose.yml`. You can find a list of other environment variables in the [`AppSettings.defaults`](powerdnsadmin/lib/settings.py) file.
-
-    Database settings can be passed as a single `SQLALCHEMY_DATABASE_URI` or as separate `DATABASE_DRIVER`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, and `DATABASE_EXTRA_PARAMS` variables. Split variables are percent-encoded automatically, so a password with `@` or `#` does not need a second encoded copy. `DATABASE_EXTRA_PARAMS` carries driver-specific URI flags such as `ssl=true`. To use Docker-style secrets, append `_FILE` to an environment variable with a path to a file containing the secret (e.g., `DATABASE_PASSWORD_FILE=/run/secrets/db_password`).
-
-    Export `SECRET_KEY` and `SALT` in the shell before starting, using the commands in Option 1. `docker/docker-compose.yml` reads those variables. A bcrypt salt contains `$`, so pass it through the environment. A literal `$` in the Compose file is treated as interpolation.
-
-2.  **Start the container**
-
-    ```
-    # From the root of the project
-    $ docker compose -f docker/docker-compose.yml up --build
-    ```
-
-You can now access PowerDNS-Admin in your browser at http://localhost:9191.
+---
 
 ## Screenshots
 
 ![dashboard](docs/screenshots/dashboard.png)
 
-## Support
+## Support, Security & Contributing
 
-For assistance, please see our [Support Guide](.github/SUPPORT.md) or join our [Discord Server](https://discord.powerdnsadmin.org).
-
-## Security
-
-Please refer to our [Security Policy](SECURITY.md) for information on reporting security vulnerabilities.
-
-## Contributing
-
-We welcome contributions to PowerDNS-Admin. Please see our [Contribution Guide](docs/CONTRIBUTING.md) for more information.
-
-## Code of Conduct
-
-We are committed to providing a welcoming and inclusive environment for everyone. Please review our [Code of Conduct](docs/CODE_OF_CONDUCT.md) for our community standards.
+- [Support Guide](.github/SUPPORT.md)
+- [Security Policy](SECURITY.md)
+- [Contribution Guide](docs/CONTRIBUTING.md)
+- [Code of Conduct](docs/CODE_OF_CONDUCT.md)
+- [Changelog (EN)](CHANGELOG.md) | [Catatan Teknis (ID)](docnote/changelog.md)
 
 ## License
 
-PowerDNS-Admin is released under the MIT License. For more information, please see the [full license](LICENSE).
+PowerDNS-Admin is released under the MIT License. See [`LICENSE`](LICENSE).
