@@ -195,12 +195,14 @@
       }
 
       /* ─── Glassmorphism Card ───────────────────────────────────────── */
-      .card {
+      .card,
+      .card.login-card-body {
         width: 100%;
         max-width: 500px;
         padding: 36px;
         border-radius: 20px;
         background: var(--card-bg);
+        color: var(--text-primary);
         border: 1px solid var(--glass-border);
         box-shadow: var(--card-shadow);
         backdrop-filter: blur(16px);
@@ -931,7 +933,7 @@
         </svg>
       </button>
 
-      <main class="card" aria-labelledby="login-title">
+      <main class="card login-card-body" aria-labelledby="login-title">
         <div class="brand">
           <h1 id="login-title" class="title">
             {{ SETTING.get('site_name') or SITE_NAME }}
