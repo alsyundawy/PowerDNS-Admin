@@ -28,7 +28,9 @@ jobs:
         run: |
           corepack enable
           yarn --version
-          yarn install
+          yarn install --no-immutable
+          yarn install --immutable --inline-builds
+          git status -s
 
       - name: Upload yarn.lock artifact
         uses: actions/upload-artifact@v7
